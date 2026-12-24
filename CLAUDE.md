@@ -23,3 +23,10 @@ Konzept mit allen Entscheidungen: https://claude.ai/artifact/CpZmPU1AH664VoGHJux
 - Eingabe nur über `InputEventScreenTouch`; Mausklicks werden in Touch umgewandelt.
 - Vor jedem Commit den Selbsttest laufen lassen und die Bilder ansehen.
 - Keine Namen, Fotos oder Kinderstimmen ins Repo. Spielstände und Aufnahmen bleiben lokal (`user://`).
+
+## Stimme und Lied
+- Drachenstimme: „quirlig und weich“ = Stimme B aus `werkzeuge/stimme_erzeugen.py`, danach 14 % höher (asetrate).
+- Einzelne Laute (mmm, aaa) spricht Michael selbst ein, nicht die KI.
+- ABC-Lied: `werkzeuge/abc_singen.py` zieht gesprochene Buchstaben mit WORLD auf Tonhöhe. Jeder Buchstabe hat eine eigene Note,
+  L-M-N-O-P wird nicht zusammengedrängt. Das Lied nutzt Buchstabennamen und gehört deshalb nicht in die Lautspiele.
+- Sprachausgaben immer mit einer Phonemerkennung gegenprüfen (wav2vec2-lv-60-espeak-cv-ft), Whisper allein reicht bei Buchstaben nicht.

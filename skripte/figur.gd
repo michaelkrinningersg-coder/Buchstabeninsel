@@ -26,6 +26,7 @@ var _schwung_tempo := 0.0
 var _hoehe_alt := 0.0
 var _einfall_in := randf_range(1.5, 4.0)
 var _einfall_laeuft := false
+var eigenleben := true            # aus, solange die Figur gefuehrt wird (Lied, Aufgabe)
 var _tweens: Array[Tween] = []
 var _glatt := {}                  # geglaettete Pose, damit Unterbrechungen nicht ruckeln
 var _grund := Vector2.ZERO        # Ruheplatz des Netzes
@@ -130,7 +131,7 @@ func _process(delta: float) -> void:
 	zeit += delta
 	_blinzeln(delta)
 	_nachschwingen(delta)
-	if not beschaeftigt:
+	if eigenleben and not beschaeftigt:
 		_einfall_in -= delta
 		if _einfall_in < 0.0:
 			_einfall_in = randf_range(2.4, 5.0)

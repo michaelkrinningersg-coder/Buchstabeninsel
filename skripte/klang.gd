@@ -5,6 +5,7 @@ const ORDNER := "res://toene/"
 var _spieler: Array[AudioStreamPlayer] = []
 var _naechster := 0
 var _cache := {}
+var _schleifen := {}
 
 
 func _ready() -> void:
@@ -26,6 +27,9 @@ func spiele(ton: String, lautstaerke_db := 0.0, tonhoehe := 1.0) -> void:
 
 
 func dauerschleife(ton: String, lautstaerke_db := 0.0) -> void:
+	if _schleifen.has(ton):
+		_schleifen[ton].volume_db = lautstaerke_db
+		return
 	var s := AudioStreamPlayer.new()
 	var strom: AudioStreamOggVorbis = load(ORDNER + ton + ".ogg")
 	strom.loop = true
@@ -33,3 +37,4 @@ func dauerschleife(ton: String, lautstaerke_db := 0.0) -> void:
 	s.volume_db = lautstaerke_db
 	add_child(s)
 	s.play()
+	_schleifen[ton] = s

@@ -248,6 +248,8 @@ if __name__ == "__main__":
         daten["dinge"] |= dinge("dinge2.png", ["papagei_hoch", "papagei_runter", "delfin", "affe", "muschel_offen", "kokosnuss"], 560)
     if (ROH / "palmen.png").exists():
         daten["dinge"] |= dinge("palmen.png", ["palme_links", "palme_rechts"], 1300)
+    if (ROH / "knoepfe.png").exists():
+        daten["dinge"] |= dinge("knoepfe.png", ["knopf_noten", "knopf_schildkroete", "knopf_hase", "knopf_zurueck", "knopf_start", "tafel"], 640)
     b = lesen("schiff.png")
     ys, xs = np.where(b[..., 3] > 20)
     t = farbrand(b[ys.min():ys.max() + 1, xs.min():xs.max() + 1])

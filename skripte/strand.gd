@@ -18,6 +18,7 @@ var palmen: Array[Sprite2D] = []
 var regenbogen: Node2D
 var delfin: Sprite2D
 var _vorn: Array = []                    # antippbare Dinge, vorderstes zuerst
+var _noten: Ding                         # fuehrt zum ABC-Lied
 var _belegt := {}                        # laufende Naturereignisse (Meer, Palme, Wasserfall)
 var _ruhe := 0.0
 
@@ -31,11 +32,17 @@ func _ready() -> void:
 	_landschaft()
 	_dinge()
 	_figuren()
-	_vorn = [krebs, muschel, pinguin, drache, roboter, truhe, fass, papagei, schiff]
+	_noten = Ding.neu("knopf_noten", Vector2(132, 208), 160.0, false)
+	_noten.aktion = _zum_lied
+	add_child(_noten)
+	_vorn = [_noten, krebs, muschel, pinguin, drache, roboter, truhe, fass, papagei, schiff]
 	Klang.dauerschleife("meer", -9.0)
 	for a in OS.get_cmdline_user_args():
 		if a == "--film":
 			add_child(load("res://werkzeuge/film.gd").new())
+		if a.begins_with("--abc"):
+			get_tree().change_scene_to_file.call_deferred("res://szenen/abc.tscn")
+			return
 		if a.begins_with("--probe="):
 			var probe: Node = load("res://werkzeuge/probe.gd").new()
 			probe.set("ordner", a.trim_prefix("--probe="))
@@ -183,6 +190,12 @@ func _palme_getroffen(i: int, p: Vector2) -> bool:
 
 
 # --- Reaktionen -------------------------------------------------------------
+
+func _zum_lied() -> void:
+	Klang.spiele("glitzer")
+	await _noten.federn().finished
+	get_tree().change_scene_to_file("res://szenen/abc.tscn")
+
 
 func _schiff_wippt() -> void:
 	Klang.spiele("knarz")
