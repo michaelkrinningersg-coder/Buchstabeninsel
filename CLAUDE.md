@@ -26,8 +26,9 @@ Konzept mit allen Entscheidungen: https://claude.ai/artifact/CpZmPU1AH664VoGHJux
 
 ## Stimme und Lied
 - Drachenstimme: „quirlig und weich“ = Stimme B aus `werkzeuge/stimme_erzeugen.py`, danach 14 % höher (asetrate).
+- Qwen3-TTS wurde am 24.12. verglichen und abgelehnt (englischer Akzent). Es bleibt bei Stimme B (Chatterbox).
 - Einzelne Laute (mmm, aaa) spricht Michael selbst ein, nicht die KI.
-- ABC-Lied: `werkzeuge/abc_singen.py` zieht gesprochene Buchstaben mit WORLD auf Tonhöhe. Jeder Buchstabe hat eine eigene Note,
+- ABC-Lied: `werkzeuge/abc_singen.py` zieht gesprochene Buchstaben mit PSOLA (Praat) auf Tonhöhe, in A-Dur (tiefer klingt weniger künstlich, am 24.12. freigegeben). Jeder Buchstabe hat eine eigene Note,
   L-M-N-O-P wird nicht zusammengedrängt. Das Lied nutzt Buchstabennamen und gehört deshalb nicht in die Lautspiele.
 - Sprachausgaben immer mit einer Phonemerkennung gegenprüfen (wav2vec2-lv-60-espeak-cv-ft), Whisper allein reicht bei Buchstaben nicht.
 - Einzelne Wörter nicht allein sprechen lassen (werden undeutlich), sondern im Satz „Das Wort heißt: Mond. Noch einmal: Mond.“
@@ -37,3 +38,6 @@ Konzept mit allen Entscheidungen: https://claude.ai/artifact/CpZmPU1AH664VoGHJux
 ## Lernspiele
 - Aufbau wie `fernrohr.gd`: Phasen, drei Hilfestufen, sechs Aufgaben je Runde, Lernstand über `Stand` (`user://stand.json`).
 - Wortbilder eindeutig wählen: kein Bild, das ein Kind anders nennen könnte und das dann mit dem gesuchten Laut beginnt.
+- Silben: nie zwei einzeln gesprochene Laute aneinanderhängen, der Übergang fehlt dann. `werkzeuge/silben_bauen.py` dehnt eine echte
+  Silbe; der gehaltene Laut (`halt_m`) hat dieselbe Tonhöhe wie der Anfang von `zug_ma`, damit der Anschluss nicht zu hören ist.
+- Freigegeben: Fernrohr (24.12.), ABC-Lied gesungen (24.12.).

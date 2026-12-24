@@ -214,6 +214,30 @@ def kleinkram():
     cv2.imwrite(str(ZIEL / "stern.png"), np.dstack([np.full((64, 64), 255, np.uint8)] * 3 + [st]))
 
 
+def rutsche():
+    """Rutsche in zwei Lagen: ganzes Bild und vordere Wange, dazwischen rutscht der Pinguin.
+
+    Punkte sind an einem Hilfsraster abgelesen; roh = Punkt * 4/3 + (120, 130)."""
+    b = farbrand(lesen("rutsche.png"))
+    wange = [(586, 212), (620, 212), (680, 222), (740, 248), (800, 285), (860, 330), (920, 385), (980, 445), (1040, 512),
+             (1100, 580), (1160, 642), (1220, 695), (1262, 725), (1340, 765), (1420, 795), (1500, 820), (1580, 838), (1618, 848),
+             (1636, 870), (1636, 925), (1600, 934), (1450, 902), (1350, 862), (1275, 822), (1200, 767), (1120, 702), (1030, 612),
+             (940, 512), (880, 447), (800, 387), (750, 357), (700, 332), (620, 312), (586, 292)]
+    weg = [(660, 238), (720, 246), (790, 268), (860, 302), (920, 348), (985, 405), (1040, 455), (1090, 505), (1135, 555), (1190, 605),
+           (1250, 652), (1310, 692), (1385, 735), (1465, 772), (1545, 802), (1640, 830), (1740, 855)]
+    x0, y0, x1, y1 = 150, 140, 2580, 1400
+    f = 1300 / (x1 - x0)
+    roh = lambda p: np.array(p, np.float32) * 4 / 3 + (120, 130)
+    m = np.zeros(b.shape[:2], np.uint8)
+    cv2.fillPoly(m, [(roh(wange) * 8).astype(np.int32)], 255, cv2.LINE_AA, 3)
+    vorn = b.copy()
+    vorn[..., 3] = (vorn[..., 3].astype(np.float32) * m / 255).astype(np.uint8)
+    gr = (1300, round((y1 - y0) * f))
+    for name, bild in (("rutsche", b), ("rutsche_vorn", vorn)):
+        cv2.imwrite(str(ZIEL / f"{name}.png"), cv2.resize(bild[y0:y1, x0:x1], gr, interpolation=cv2.INTER_AREA))
+    return {"groesse": list(gr), "weg": [[round(float(v), 1) for v in (roh(q) - (x0, y0)) * f] for q in weg]}
+
+
 if __name__ == "__main__":
     daten = {}
     strand()
@@ -267,6 +291,12 @@ if __name__ == "__main__":
     if (ROH / "rohr.png").exists():
         daten["dinge"] |= dinge("rohr.png", ["fernrohr", "messingring", "schild", "knopf_lautsprecher"], 820, reihen=1)
         cv2.imwrite(str(ZIEL / "huegel.png"), cv2.resize(lesen("huegel.png")[..., :3], (1920, 1084), interpolation=cv2.INTER_AREA))
+    if (ROH / "rutsche.png").exists():
+        daten["rutsche"] = rutsche()
+        daten["dinge"] |= dinge("worte5.png", ["w_mama", "w_motorrad", "w_ampel", "w_bus_alt"], 420, reihen=1)
+        (ZIEL / "w_bus_alt.png").unlink(); daten["dinge"].pop("w_bus_alt")
+        daten["dinge"] |= dinge("bus.png", ["w_omnibus"], 420, reihen=1) | dinge("klotz.png", ["klotz"], 460, reihen=1)
+        cv2.imwrite(str(ZIEL / "bucht.png"), cv2.resize(lesen("bucht.png")[..., :3], (1920, 1084), interpolation=cv2.INTER_AREA))
     b = lesen("schiff.png")
     ys, xs = np.where(b[..., 3] > 20)
     t = farbrand(b[ys.min():ys.max() + 1, xs.min():xs.max() + 1])

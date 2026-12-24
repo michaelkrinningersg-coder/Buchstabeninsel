@@ -82,6 +82,8 @@ void fragment() {
 	if (hat_auf && UV.y >= trennung) {
 		f = mix(f, texture(bild_auf, UV), mund);
 	}
+	// Wo das Netz stark gestaucht ist, greift die Grafikkarte auf sehr grobe Bildstufen zu: dunkle Kruemel neben der Figur
+	f.a *= smoothstep(0.0, 0.03, textureLod(TEXTURE, UV, 1.0).a);
 	f.a *= maske(UV, UV * bildgroesse);
 	COLOR = f * toenung;
 }

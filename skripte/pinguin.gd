@@ -116,3 +116,26 @@ func watscheln(ziel_x: float) -> void:
 	tw.tween_property(netz, "rotation", 0.0, 0.12)
 	tw.parallel().tween_property(self, "stauchung", 1.0, 0.12)
 	await tw.finished
+
+
+## Legt sich fuer die Rutsche auf den Bauch (Blick nach links; gespiegelt nach rechts).
+func hinlegen(neigung := -0.8, dauer := 0.24) -> Tween:
+	frei_machen()
+	var tw := bewegung()
+	tw.tween_property(netz, "rotation", neigung, dauer).set_trans(Tween.TRANS_SINE)
+	tw.parallel().tween_property(netz, "position", _liegend(neigung), dauer)
+	tw.parallel().tween_property(schatten, "modulate:a", 0.0, dauer)
+	dreh(tw.parallel(), "kopf", pose.kopf, 0.3, dauer)
+	dreh(tw.parallel(), "arm_l", pose.arm_l, 0.45, dauer)
+	return tw
+
+
+func aufstehen(dauer := 0.24) -> Tween:
+	var tw := bewegung()
+	tw.tween_property(netz, "rotation", 0.0, dauer).set_trans(Tween.TRANS_SINE)
+	tw.parallel().tween_property(netz, "position", _grund, dauer)
+	tw.parallel().tween_property(schatten, "modulate:a", 1.0, dauer)
+	dreh(tw.parallel(), "kopf", pose.kopf, 0.0, dauer)
+	dreh(tw.parallel(), "arm_l", pose.arm_l, 0.0, dauer)
+	tw.tween_callback(func() -> void: beschaeftigt = false)
+	return tw

@@ -20,6 +20,7 @@ var delfin: Sprite2D
 var _vorn: Array = []                    # antippbare Dinge, vorderstes zuerst
 var _noten: Ding                         # fuehrt zum ABC-Lied
 var _rohr: Ding                          # fuehrt zum Fernrohr-Spiel
+var _rutsche: Ding                       # fuehrt zur Silbenrutsche
 var _belegt := {}                        # laufende Naturereignisse (Meer, Palme, Wasserfall)
 var _ruhe := 0.0
 
@@ -36,13 +37,16 @@ func _ready() -> void:
 	_noten = Ding.neu("knopf_noten", Vector2(132, 208), 160.0, false)
 	_noten.aktion = _zum_lied
 	add_child(_noten)
-	_vorn = [_noten, _rohr, krebs, muschel, pinguin, drache, roboter, truhe, fass, papagei, schiff]
+	_vorn = [_noten, krebs, muschel, pinguin, drache, roboter, _rutsche, _rohr, truhe, fass, papagei, schiff]
 	Klang.dauerschleife("meer", -9.0)
 	for a in OS.get_cmdline_user_args():
 		if a == "--film":
 			add_child(load("res://werkzeuge/film.gd").new())
 		if a.begins_with("--fernrohr"):
 			get_tree().change_scene_to_file.call_deferred("res://szenen/fernrohr.tscn")
+			return
+		if a.begins_with("--rutsche"):
+			get_tree().change_scene_to_file.call_deferred("res://szenen/rutsche.tscn")
 			return
 		if a.begins_with("--abc"):
 			get_tree().change_scene_to_file.call_deferred("res://szenen/abc.tscn")
@@ -102,6 +106,9 @@ func _dinge() -> void:
 	truhe = Ding.neu("truhe_zu", Vector2(1252, 800), 176.0)
 	truhe.aktion = _truhe_auf
 	add_child(truhe)
+	_rutsche = Ding.neu("rutsche", Vector2(852, 908), 168.0)
+	_rutsche.aktion = _zur_rutsche
+	add_child(_rutsche)
 
 
 func _figuren() -> void:
@@ -139,7 +146,7 @@ func _process(delta: float) -> void:
 	if _ruhe > 7.0:
 		# niemand tippt: ein zufaelliges Ding macht auf sich aufmerksam
 		_ruhe = 0.0
-		var d: Ding = [truhe, fass, muschel, krebs, papagei, _rohr, _noten].pick_random()
+		var d: Ding = [truhe, fass, muschel, krebs, papagei, _rohr, _rutsche, _noten].pick_random()
 		if not d.beschaeftigt:
 			d.federn(0.08)
 			Teilchen.einmal(self, d.position - Vector2(0, d.hoehe * 0.7), "sterne")
@@ -202,6 +209,12 @@ func _zum_fernrohr() -> void:
 	Klang.spiele("glitzer")
 	await _rohr.federn().finished
 	get_tree().change_scene_to_file("res://szenen/fernrohr.tscn")
+
+
+func _zur_rutsche() -> void:
+	Klang.spiele("glitzer")
+	await _rutsche.federn().finished
+	get_tree().change_scene_to_file("res://szenen/rutsche.tscn")
 
 
 func _zum_lied() -> void:
