@@ -1,0 +1,25 @@
+# Buchstabeninsel: Arbeitsregeln
+
+Konzept mit allen Entscheidungen: https://claude.ai/artifact/CpZmPU1AH664VoGHJuxiv2
+
+## Zusammenarbeit
+- Deutsch. Kleine Schritte: eine Änderung, Screenshots oder kurzer Film, dann Rückfrage.
+- Fragen immer als Auswahl zum Anklicken stellen. Michael entscheidet, nichts Großes ohne Freigabe.
+
+## Spielregeln
+- Alles wird gesprochen, nichts muss gelesen werden. Laute statt Buchstabennamen („mmm“, nicht „Em“).
+- Erst Großbuchstaben, bis ganze Wörter gelesen werden, danach Kleinbuchstaben.
+- Fehler lösen Hilfe aus: kein Buzzer, keine Leben, kein Zeitdruck, kein Punktabzug.
+- Keine Zufriedenheits- oder Moralmechanik. Figuren werden nicht traurig, nichts geht verloren.
+- Animationen erklären den Lerninhalt.
+
+## Bild und Technik
+- Stil: gemaltes Bilderbuch (Aquarell/Gouache). Keine Emojis.
+- Figuren: Bild plus drei Gewichtskarten, bewegt über bis zu 8 Knochen (`figur.gd`, `figur.gdshader`).
+  Gelenke und Flächen stehen in `werkzeuge/bilder_vorbereiten.py` (Koordinaten 0–1000).
+  Weiche Figuren verformen sich; der Roboter hat eigene Armlagen, sonst zieht der Spalt zum Rumpf Fäden.
+- In Canvas-Shadern enthält `COLOR` im Fragment schon die Textur: Tönung über `varying` weiterreichen,
+  sonst wird das Bild doppelt multipliziert und zu dunkel.
+- Eingabe nur über `InputEventScreenTouch`; Mausklicks werden in Touch umgewandelt.
+- Vor jedem Commit den Selbsttest laufen lassen und die Bilder ansehen.
+- Keine Namen, Fotos oder Kinderstimmen ins Repo. Spielstände und Aufnahmen bleiben lokal (`user://`).
