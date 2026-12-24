@@ -30,3 +30,10 @@ Konzept mit allen Entscheidungen: https://claude.ai/artifact/CpZmPU1AH664VoGHJux
 - ABC-Lied: `werkzeuge/abc_singen.py` zieht gesprochene Buchstaben mit WORLD auf Tonhöhe. Jeder Buchstabe hat eine eigene Note,
   L-M-N-O-P wird nicht zusammengedrängt. Das Lied nutzt Buchstabennamen und gehört deshalb nicht in die Lautspiele.
 - Sprachausgaben immer mit einer Phonemerkennung gegenprüfen (wav2vec2-lv-60-espeak-cv-ft), Whisper allein reicht bei Buchstaben nicht.
+- Einzelne Wörter nicht allein sprechen lassen (werden undeutlich), sondern im Satz „Das Wort heißt: Mond. Noch einmal: Mond.“
+  (`werkzeuge/woerter_sprechen.py`), dann an der Pause ausschneiden und mit Whisper und Phonemerkennung prüfen.
+- Laute im Spiel: `Sprecher` nimmt zuerst `user://laute/laut_m.wav` bzw. `.ogg`, sonst den Platzhalter aus `toene/sprache/`.
+
+## Lernspiele
+- Aufbau wie `fernrohr.gd`: Phasen, drei Hilfestufen, sechs Aufgaben je Runde, Lernstand über `Stand` (`user://stand.json`).
+- Wortbilder eindeutig wählen: kein Bild, das ein Kind anders nennen könnte und das dann mit dem gesuchten Laut beginnt.

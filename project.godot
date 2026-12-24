@@ -4,7 +4,7 @@ config_version=5
 [application]
 config/name="Buchstabeninsel"
 config/description="Lernspiel: Laute, Buchstaben, Silben"
-config/version="0.3.0"
+config/version="0.4.0"
 config/icon="res://icon.png"
 run/main_scene="res://szenen/strand.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
@@ -13,6 +13,8 @@ boot_splash/show_image=false
 
 [autoload]
 Klang="*res://skripte/klang.gd"
+Sprecher="*res://skripte/sprecher.gd"
+Stand="*res://skripte/stand.gd"
 
 [display]
 window/size/viewport_width=1920

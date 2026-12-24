@@ -128,13 +128,13 @@ def roboter_ohne_augen(b, s):
     return b
 
 
-def dinge(quelle, namen, kante):
+def dinge(quelle, namen, kante, reihen=2):
     b = lesen(quelle)
     a = (b[..., 3] > 40).astype(np.uint8)
     a = cv2.morphologyEx(a, cv2.MORPH_CLOSE, np.ones((25, 25), np.uint8))
     n, lab, st, mitte = cv2.connectedComponentsWithStats(a)
     gross = sorted([i for i in range(1, n) if st[i, 4] > 9000], key=lambda i: -st[i, 4])[:len(namen)]
-    gross.sort(key=lambda i: (mitte[i][1] > b.shape[0] / 2, mitte[i][0]))
+    gross.sort(key=lambda i: (reihen == 2 and mitte[i][1] > b.shape[0] / 2, mitte[i][0]))
     assert len(gross) == len(namen), len(gross)
     aus = {}
     for i, name in zip(gross, namen):
@@ -190,6 +190,14 @@ def kleinkram():
         return np.dstack([np.full((h, w), c, np.uint8) for c in farbe] + [(a * 255).astype(np.uint8)])
     cv2.imwrite(str(ZIEL / "schatten.png"), weich(360, 200, (38, 62, 96), .62, .8))
     cv2.imwrite(str(ZIEL / "tupfen.png"), weich(64, 64, (255, 255, 255), 1, 1.3))
+    cv2.imwrite(str(ZIEL / "schein.png"), weich(512, 512, (255, 255, 255), 1, .9))
+    k = 512                                            # heller Blick durchs Glas: Himmel oben, Wiese unten
+    yy, xx = np.mgrid[0:k, 0:k].astype(np.float32); r = np.hypot(xx - k/2, yy - k/2)
+    t = np.clip((yy / k - .5) / .35, 0, 1)[..., None]
+    glas = np.array([240, 226, 196], np.float32) * (1 - t) + np.array([168, 214, 196], np.float32) * t
+    glas = glas * (1 - .22 * np.clip(r / (k/2) - .55, 0, 1))[..., None]
+    glas += cv2.GaussianBlur(np.random.default_rng(5).normal(0, 40, (k, k)), (0, 0), 9)[..., None]
+    cv2.imwrite(str(ZIEL / "linse.png"), np.dstack([glas.clip(0, 255), np.clip(k/2 - r, 0, 1) * 255]).astype(np.uint8))
     n = 192
     m = np.zeros((n, n, 4), np.uint8)
     for r, f in ((92, (24, 96, 150)), (86, (60, 176, 236)), (68, (40, 140, 205)), (63, (92, 206, 250))):
@@ -250,6 +258,15 @@ if __name__ == "__main__":
         daten["dinge"] |= dinge("palmen.png", ["palme_links", "palme_rechts"], 1300)
     if (ROH / "knoepfe.png").exists():
         daten["dinge"] |= dinge("knoepfe.png", ["knopf_noten", "knopf_schildkroete", "knopf_hase", "knopf_zurueck", "knopf_start", "tafel"], 640)
+    for blatt, worte in (("worte1", "maus mond melone affe ameise apfel"), ("worte2", "ananas anker otter ofen ohr orange"),
+                         ("worte3", "kuh ente fisch hund baum sonne"), ("worte4", "loewe igel boot schmetterling katze banane")):
+        if (ROH / f"{blatt}.png").exists():
+            daten["dinge"] |= dinge(f"{blatt}.png", ["w_" + w for w in worte.split()], 420)
+    for neu, alt in (("w_muschel", "muschel_zu"), ("w_krebs", "krebs")):
+        cv2.imwrite(str(ZIEL / f"{neu}.png"), cv2.imread(str(ZIEL / f"{alt}.png"), cv2.IMREAD_UNCHANGED))
+    if (ROH / "rohr.png").exists():
+        daten["dinge"] |= dinge("rohr.png", ["fernrohr", "messingring", "schild", "knopf_lautsprecher"], 820, reihen=1)
+        cv2.imwrite(str(ZIEL / "huegel.png"), cv2.resize(lesen("huegel.png")[..., :3], (1920, 1084), interpolation=cv2.INTER_AREA))
     b = lesen("schiff.png")
     ys, xs = np.where(b[..., 3] > 20)
     t = farbrand(b[ys.min():ys.max() + 1, xs.min():xs.max() + 1])
