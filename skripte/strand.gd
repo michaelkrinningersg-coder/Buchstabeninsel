@@ -167,6 +167,12 @@ func tippen(p: Vector2) -> void:
 		Teilchen.einmal(self, p, "sterne")
 
 
+## Die drei Figuren freuen sich kurz nacheinander mit.
+func _alle_staunen() -> void:
+	for f in [pinguin, roboter, drache]:
+		get_tree().create_timer(randf_range(0.15, 0.55)).timeout.connect(f.staunen)
+
+
 func _palme_getroffen(i: int, p: Vector2) -> bool:
 	var q := palmen[i].global_transform.affine_inverse() * p
 	var bild := palmen[i].texture.get_image()
@@ -245,6 +251,7 @@ func _truhe_auf() -> void:
 	truhe.zeige("truhe_offen")
 	truhe.federn()
 	Klang.spiele("muenzen")
+	_alle_staunen()
 	Teilchen.einmal(self, truhe.position - Vector2(0, 118), "muenzen")
 	Teilchen.einmal(self, truhe.position - Vector2(0, 130), "sterne")
 	await get_tree().create_timer(2.4).timeout
@@ -321,6 +328,7 @@ func _wasserfall() -> void:
 		return
 	_belegt["fall"] = true
 	Klang.spiele("regenbogen")
+	_alle_staunen()
 	await regenbogen.zeigen()
 	_belegt["fall"] = false
 
@@ -335,6 +343,7 @@ func _delfin_springt(p: Vector2) -> void:
 	var y := clampf(p.y, ort(0, 342).y, ort(0, 385).y)
 	(delfin.material as ShaderMaterial).set_shader_parameter("linie", y)
 	delfin.visible = true
+	_alle_staunen()
 	Klang.spiele("platsch")
 	Teilchen.einmal(self, Vector2(x - 95, y), "tropfen")
 	var t := 0.0

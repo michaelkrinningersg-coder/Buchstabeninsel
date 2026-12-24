@@ -17,17 +17,37 @@ func _ready() -> void:
 
 
 func ruhe(_delta: float) -> void:
-	winkel.kopf = sin(zeit * 1.1) * 0.03
-	winkel.knoten = sin(zeit * 2.2) * 0.09
-	winkel.arm_l = sin(zeit * 1.6) * 0.07
-	winkel.arm_r = -sin(zeit * 1.6) * 0.045
-	winkel.tasche = sin(zeit * 1.6 + 0.8) * 0.02
+	winkel.rumpf = sin(zeit * 1.7) * 0.03
+	winkel.kopf = sin(zeit * 1.7 + 0.8) * 0.05
+	winkel.knoten = sin(zeit * 3.0) * 0.16 - schwung * 0.6
+	winkel.arm_l = sin(zeit * 2.6) * 0.14 + schwung * 0.6
+	winkel.arm_r = -sin(zeit * 2.6) * 0.09 - schwung * 0.6
+	winkel.tasche = sin(zeit * 2.6 + 0.8) * 0.035 - schwung * 0.1
+
+
+func einfall() -> void:
+	match randi() % 3:
+		0:  # mit den Fluegeln schlagen
+			var tw := bewegung()
+			for i in 4:
+				dreh(tw, "arm_l", 0.0, 0.6, 0.08)
+				dreh(tw.parallel(), "arm_r", 0.0, -0.5, 0.08)
+				dreh(tw, "arm_l", 0.6, 0.0, 0.08)
+				dreh(tw.parallel(), "arm_r", -0.5, 0.0, 0.08)
+			await tw.finished
+		1:  # auf der Stelle watscheln
+			var tw := bewegung()
+			for i in 6:
+				tw.tween_property(netz, "rotation", 0.08 if i % 2 == 0 else -0.08, 0.13).set_trans(Tween.TRANS_SINE)
+			tw.tween_property(netz, "rotation", 0.0, 0.12)
+			await tw.finished
+		_:
+			await huepfer(36.0, 0.32).finished
 
 
 func antippen() -> void:
-	if beschaeftigt:
+	if not frei_machen():
 		return
-	beschaeftigt = true
 	_runde += 1
 	if _runde % 2 == 1:
 		await silben_huepfen(3)
@@ -40,7 +60,7 @@ func antippen() -> void:
 func silben_huepfen(silben: int) -> void:
 	for i in silben:
 		Klang.spiele("silbe_%d" % (i % 3 + 1))
-		var tw := create_tween()
+		var tw := bewegung()
 		dreh(tw, "arm_l", 0.0, 0.55, 0.18)
 		dreh(tw.parallel(), "arm_r", 0.0, -0.4, 0.18)
 		dreh(tw, "arm_l", 0.55, 0.0, 0.2)
@@ -52,9 +72,9 @@ func silben_huepfen(silben: int) -> void:
 func rutschen() -> void:
 	var start := position
 	var weg := -400.0
-	var ruhe_y := netz.position.y
+	var ruhe_y := _grund.y
 	# Anlauf: kurz ducken, dann auf den Bauch
-	var tw := create_tween()
+	var tw := bewegung()
 	tw.tween_property(self, "stauchung", 0.86, 0.14)
 	tw.tween_callback(Klang.spiele.bind("huepf"))
 	tw.tween_property(self, "stauchung", 1.0, 0.1)
@@ -67,7 +87,7 @@ func rutschen() -> void:
 	tw.tween_property(self, "position:x", start.x + weg, 0.85).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tw.tween_callback(_staub.set.bind("emitting", false))
 	tw.tween_property(netz, "rotation", 0.0, 0.24).set_trans(Tween.TRANS_SINE)
-	tw.parallel().tween_property(netz, "position", Vector2(netz.position.x, ruhe_y), 0.24)
+	tw.parallel().tween_property(netz, "position", Vector2(_grund.x, ruhe_y), 0.24)
 	dreh(tw.parallel(), "kopf", 0.5, 0.0, 0.24)
 	dreh(tw.parallel(), "arm_l", 0.7, 0.0, 0.24)
 	tw.tween_callback(Klang.spiele.bind("landen", -8.0))
@@ -87,7 +107,7 @@ func _liegend(w: float) -> Vector2:
 func watscheln(ziel_x: float) -> void:
 	var strecke := ziel_x - position.x
 	var schritte := int(absf(strecke) / 48.0)
-	var tw := create_tween()
+	var tw := bewegung()
 	for i in schritte:
 		var seite := 0.09 if i % 2 == 0 else -0.09
 		tw.tween_property(netz, "rotation", seite, 0.13).set_trans(Tween.TRANS_SINE)

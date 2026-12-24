@@ -21,6 +21,14 @@ var netz: MeshInstance2D
 var _mat: ShaderMaterial          # Koerper
 var _mats: Array[ShaderMaterial] = []  # Koerper und Arme
 var _blinzel_in := 2.0
+var schwung := 0.0                # Nachschwingen von Armen und Schwanz, folgt der Auf- und Abbewegung
+var _schwung_tempo := 0.0
+var _hoehe_alt := 0.0
+var _einfall_in := randf_range(1.5, 4.0)
+var _einfall_laeuft := false
+var _tweens: Array[Tween] = []
+var _glatt := {}                  # geglaettete Pose, damit Unterbrechungen nicht ruckeln
+var _grund := Vector2.ZERO        # Ruheplatz des Netzes
 
 
 ## arme: Liste {teile: [Oberarm, Unterarm], hinten: liegt hinter dem Koerper, radius: Schulter in Bildpunkten}
@@ -34,6 +42,7 @@ func aufbauen(name_: String, hoehe: float, plan: Array, shader: String, arme: Ar
 		knochen.append({"name": eintrag[0], "eltern": eintrag[1], "punkt": Vector2(p[0], p[1])})
 		winkel[eintrag[0]] = 0.0
 		pose[eintrag[0]] = 0.0
+		_glatt[eintrag[0]] = 0.0
 	schatten = Sprite2D.new()
 	schatten.texture = load("res://bilder/schatten.png")
 	schatten.scale = Vector2(bild_groesse.x * massstab / 360.0, 0.22 * bild_groesse.x * massstab / 200.0)
@@ -42,6 +51,8 @@ func aufbauen(name_: String, hoehe: float, plan: Array, shader: String, arme: Ar
 	netz.scale = Vector2.ONE * massstab
 	netz.position = -knochen[0].punkt * massstab
 	add_child(netz)
+	_grund = netz.position
+	_hoehe_alt = _grund.y
 	var form := _netz_bauen()
 	var bild: Texture2D = load("res://bilder/%s.png" % name_)
 	var namen := knochen.map(func(k: Dictionary) -> String: return k.name)
@@ -118,6 +129,12 @@ func _netz_bauen() -> ArrayMesh:
 func _process(delta: float) -> void:
 	zeit += delta
 	_blinzeln(delta)
+	_nachschwingen(delta)
+	if not beschaeftigt:
+		_einfall_in -= delta
+		if _einfall_in < 0.0:
+			_einfall_in = randf_range(2.4, 5.0)
+			_einfall_spielen()
 	ruhe(delta)
 	_knochen_senden()
 
@@ -125,6 +142,69 @@ func _process(delta: float) -> void:
 ## Von den Figuren ueberschrieben: setzt winkel[...] fuer die Ruhebewegung.
 func ruhe(_delta: float) -> void:
 	pass
+
+
+## Kleine Regung von sich aus, wenn niemand tippt. Von den Figuren ueberschrieben.
+func einfall() -> void:
+	pass
+
+
+func _einfall_spielen() -> void:
+	beschaeftigt = true
+	_einfall_laeuft = true
+	await einfall()
+	_einfall_laeuft = false
+	beschaeftigt = false
+
+
+## Tween, der sich durch einen Fingertipp unterbrechen laesst.
+func bewegung() -> Tween:
+	_tweens = _tweens.filter(func(t: Tween) -> bool: return t.is_valid())
+	var tw := create_tween()
+	_tweens.append(tw)
+	return tw
+
+
+## Belegt die Figur fuer eine Reaktion. Eigene Einfaelle werden dafuer sofort abgebrochen,
+## damit jeder Fingertipp eine Antwort bekommt.
+func frei_machen() -> bool:
+	if beschaeftigt and not _einfall_laeuft:
+		return false
+	if _einfall_laeuft:
+		for t in _tweens:
+			t.kill()      # die wartende Funktion laeuft danach nicht mehr weiter
+		_tweens.clear()
+		_einfall_laeuft = false
+		for k in pose:
+			pose[k] = 0.0
+		stauchung = 1.0
+		netz.position = _grund
+		netz.rotation = 0.0
+		schatten.modulate.a = 1.0
+		ruhelage()
+	beschaeftigt = true
+	return true
+
+
+## Setzt Mimik und Sonderwerte zurueck. Von den Figuren ueberschrieben.
+func ruhelage() -> void:
+	pass
+
+
+## Freude ueber etwas, das in der Szene passiert.
+func staunen() -> void:
+	if not frei_machen():
+		return
+	await huepfer(randf_range(34.0, 52.0), 0.36).finished
+	beschaeftigt = false
+
+
+func _nachschwingen(delta: float) -> void:
+	var tempo := (netz.position.y - _hoehe_alt) / maxf(delta, 0.001)
+	_hoehe_alt = netz.position.y
+	var ziel := clampf(tempo / 700.0, -1.0, 1.0)
+	_schwung_tempo += ((ziel - schwung) * 260.0 - _schwung_tempo * 13.0) * minf(delta, 0.033)
+	schwung += _schwung_tempo * minf(delta, 0.033)
 
 
 func _blinzeln(delta: float) -> void:
@@ -148,9 +228,10 @@ func _knochen_senden() -> void:
 	for k in knochen:
 		var skala := Vector2.ONE
 		if k.name == "rumpf":
-			var atem := sin(zeit * 2.0) * 0.012
+			var atem := sin(zeit * 2.3) * 0.02
 			skala = Vector2(1.0 - atem * 0.5 + (1.0 - stauchung) * 0.5, stauchung + atem)
-		var w: float = winkel[k.name] + pose[k.name]
+		_glatt[k.name] = lerpf(_glatt[k.name], pose[k.name], 1.0 - exp(-get_process_delta_time() * 38.0))
+		var w: float = winkel[k.name] + _glatt[k.name]
 		var eigen := Transform2D(w, skala, 0.0, k.punkt) * Transform2D(0.0, -k.punkt)
 		var t: Transform2D = eigen if k.eltern < 0 else welt[k.eltern] * eigen
 		welt.append(t)
@@ -179,8 +260,8 @@ func getroffen(p: Vector2) -> bool:
 
 
 func huepfer(hoehe: float, dauer := 0.42) -> Tween:
-	var start := netz.position.y
-	var tw := create_tween()
+	var start := _grund.y
+	var tw := bewegung()
 	tw.tween_property(self, "stauchung", 0.88, 0.09)
 	tw.tween_property(self, "stauchung", 1.06, 0.07)
 	tw.parallel().tween_property(netz, "position:y", start - hoehe, dauer * 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)

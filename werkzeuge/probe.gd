@@ -31,6 +31,16 @@ func _ready() -> void:
 		await get_tree().create_timer(p[2]).timeout
 		await bild(p[0])
 		await get_tree().create_timer(3.4 if p[0].begins_with("04") or p[0].begins_with("10") else 1.0).timeout
+	for f in [s.drache, s.roboter, s.pinguin]:
+		for i in 3:
+			while f.beschaeftigt:
+				await get_tree().process_frame
+			f._einfall_spielen()
+			await get_tree().create_timer(0.12).timeout
+			var vorher: int = f._runde
+			f.antippen()
+			print("UNTERBRECHEN ", f.get_script().get_global_name(), ": ", "ok" if f._runde == vorher + 1 else "FEHLT")
+			await get_tree().create_timer(0.2).timeout
 	# echte Eingaben: Fingertipp und Mausklick muessen beide ankommen
 	for art in ["finger", "maus"]:
 		var ziel: Ding = s.truhe if art == "finger" else s.muschel
