@@ -3,7 +3,9 @@ extends Node2D
 ## Zwei Aufgabenarten: rutschen (Finger zieht den Pinguin) und finden (Wo steht MA?).
 ## Hilfe beim Finden: 1. die angetippte Silbe rutscht hoerbar zusammen, 2. sie verblasst, 3. gemeinsam loesen.
 
-const WORT := {"MA": "mama", "MO": "motorrad", "AM": "ampel", "OM": "omnibus"}
+const WORT := {"MA": "mama", "MO": "motorrad", "AM": "ampel", "OM": "omnibus", "LA": "lama", "LO": "lokomotive",
+	"LI": "libelle", "SA": "salat", "SO": "sofa", "IM": "imker"}
+const MUND := {"M": 0.0, "L": 0.3, "S": 0.12, "I": 0.4, "A": 0.85, "O": 0.7}
 const AUFGABEN := 6
 const ORT := Vector2(310, 205)              # linke obere Ecke der Rutsche
 const KANTE := 112.0
@@ -136,9 +138,7 @@ func _neue_runde(erstes_mal: bool) -> void:
 	aufgabe = 0
 	for m in muscheln:
 		m.modulate = Color(0.95, 0.95, 0.95, 0.42)
-	var s := WORT.keys()
-	if Stand.silbe("MA").runden > 0:
-		s.shuffle()
+	var s := _silben_waehlen()
 	_folge = [["rutschen", s[0]], ["rutschen", s[1]], ["finden", s[randi() % 2], [s[0], s[1]]],
 		["rutschen", s[2]], ["finden", s[2], [s[2], s[randi() % 2]]], ["finden", s[randi() % 3], [s[0], s[1], s[2]]]]
 	if _folge[5][1] == _folge[4][1]:
@@ -148,6 +148,18 @@ func _neue_runde(erstes_mal: bool) -> void:
 		await Sprecher.sage(["s_start", 0.2])
 	if phase == "start":
 		_naechste()
+
+
+## Zwei Silben, die noch am wenigsten geuebt sind, in fester Reihenfolge; dazu eine bekannte. Am Anfang MA, MO, AM.
+func _silben_waehlen() -> Array:
+	var alle := WORT.keys()
+	var neu := alle.duplicate()
+	neu.sort_custom(func(a: String, b: String) -> bool:
+		var ra: int = Stand.silbe(a).runden
+		var rb: int = Stand.silbe(b).runden
+		return ra < rb if ra != rb else alle.find(a) < alle.find(b))
+	var bekannt := alle.filter(func(x: String) -> bool: return Stand.silbe(x).runden > 0 and not x in neu.slice(0, 2))
+	return [neu[0], neu[1], bekannt.pick_random() if not bekannt.is_empty() else neu[2]]
 
 
 func _naechste() -> void:
@@ -302,7 +314,7 @@ func _process(delta: float) -> void:
 	_halt.volume_db = _halt_db
 	_staub.emitting = _liegt and tempo > 140.0
 	if _halt.playing and _halt_db > -30.0:
-		drache.mund(0.0 if silbe[0] == "M" else 0.8)
+		drache.mund(MUND[silbe[0]])
 	else:
 		drache.mund(Sprecher.mund() if Sprecher.spricht() else 0.0)
 

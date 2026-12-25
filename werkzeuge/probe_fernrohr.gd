@@ -7,10 +7,14 @@ var ordner := "user://"
 
 func _ready() -> void:
 	var s = get_parent()
+	var buchstabe := 0
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--buchstabe="):
+			buchstabe = s.ZIELE.keys().find(a.trim_prefix("--buchstabe="))
 	await _warte_auf(s, "wahl")
 	await get_tree().create_timer(1.2).timeout
 	await bild("f01_wahl")
-	s.tippen(s.linsen[0].global_position)
+	s.tippen(s.wahl[buchstabe].global_position)
 	for a in s.AUFGABEN:
 		await _warte_auf(s, "frage")
 		await get_tree().create_timer(0.8).timeout

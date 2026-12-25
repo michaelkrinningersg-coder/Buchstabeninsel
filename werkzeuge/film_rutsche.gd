@@ -15,6 +15,11 @@ func _ready() -> void:
 		s.ziehen(s.weg.sample_baked(lerpf(s.VORSPRUNG * 0.5, s.weg.get_baked_length(), i / 52.0)) + Vector2(0, -50))
 		await get_tree().create_timer(0.05).timeout
 	s.loslassen()
+	if "--kurz" in OS.get_cmdline_user_args():
+		await _warte(s, "geloest", 0)
+		await get_tree().create_timer(2.6).timeout
+		get_tree().quit()
+		return
 	await _warte(s, "rutschen", 1)
 	await get_tree().create_timer(3.4).timeout
 	s.tippen(s.pinguin.global_position + Vector2(0, -60))

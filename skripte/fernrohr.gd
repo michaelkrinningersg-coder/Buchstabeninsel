@@ -7,11 +7,16 @@ const ZIELE := {
 	"M": ["maus", "mond", "muschel", "melone"],
 	"A": ["affe", "ameise", "apfel", "ananas", "anker"],
 	"O": ["otter", "ofen", "ohr", "orange"],
+	"L": ["loewe", "lampe", "leiter", "lama"],
+	"I": ["igel", "insel", "iglu", "imker"],
+	"S": ["sonne", "saege", "seife", "salat", "sofa"],
 }
-const ANDERE := ["kuh", "ente", "fisch", "hund", "baum", "sonne", "loewe", "igel", "boot", "krebs",
-	"katze", "banane", "schmetterling"]
+const ANDERE := ["kuh", "ente", "fisch", "hund", "baum", "boot", "krebs", "katze", "banane", "schmetterling"]
+const NICHT := {"S": ["schmetterling"]}         # faengt mit S an, klingt aber „sch“
 const AUFGABEN := 6
 const PLAETZE := [Vector2(520, 742), Vector2(955, 742), Vector2(1390, 742)]
+const WAHL_ORT := Vector2(955, 806)
+const WAHL_ABSTAND := Vector2(330, 262)
 const LOB := ["p_genau", "p_super", "p_toll"]
 
 var drache: Drache
@@ -23,6 +28,7 @@ var schild_text: Label
 var zurueck: Ding
 var lautsprecher: Ding
 var linsen: Array[Linse] = []
+var wahl: Array[Linse] = []         # Buchstaben zur Auswahl
 var muscheln: Array[Ding] = []
 var phase := "start"              # start, wahl, zeigen, frage, geloest
 var ziel := ""
@@ -88,6 +94,12 @@ func _buehne() -> void:
 		l.position = PLAETZE[i]
 		add_child(l)
 		linsen.append(l)
+	for i in ZIELE.size():
+		var l := Linse.new()
+		l.groesse = 0.62
+		l.position = WAHL_ORT + WAHL_ABSTAND * Vector2(i % 3 - 1, (i / 3) - 0.5)
+		add_child(l)
+		wahl.append(l)
 	for i in AUFGABEN:
 		var m := Ding.neu("muschel_zu", Vector2(955 + (i - 2.5) * 92.0, 1056), 62.0, false)
 		add_child(m)
@@ -121,13 +133,14 @@ func _process(delta: float) -> void:
 func _wahl(erstes_mal: bool) -> void:
 	phase = "wahl"
 	schild_text.text = ""
-	_muscheln_leeren()
+	for m in muscheln:
+		m.modulate.a = 0.0
 	var z := ZIELE.keys()
-	for i in 3:
-		linsen[i].zeige_buchstabe(z[i])
-		linsen[i].auf()
-		linsen[i].strahlen(Stand.laut(z[i]).runden > 0)
-		await get_tree().create_timer(0.16).timeout
+	for i in z.size():
+		wahl[i].zeige_buchstabe(z[i])
+		wahl[i].auf()
+		wahl[i].strahlen(Stand.laut(z[i]).runden > 0)
+		await get_tree().create_timer(0.09).timeout
 	if phase == "wahl":
 		await Sprecher.sage((["p_start", 0.25] if erstes_mal else []) + ["p_waehle"])
 
@@ -143,16 +156,18 @@ func _starten(z: String) -> void:
 		if not _folge.is_empty() and w[0] == _folge.back():
 			w.reverse()
 		_folge.append_array(w)
-	for l in linsen:
+	for l in wahl:
 		if l.wort == z:
 			l.jubeln()
 	schild_text.text = z
 	_schild_huepft()
 	await Sprecher.sage([_laut(z), 0.3])
-	for l in linsen:
+	for l in wahl:
 		l.zu()
+	_muscheln_leeren()
 	await get_tree().create_timer(0.3).timeout
-	_neue_aufgabe()
+	if phase == "start":
+		_neue_aufgabe()
 
 
 func _laut(z: String) -> String:
@@ -177,6 +192,7 @@ func _neue_aufgabe() -> void:
 	for z in ZIELE:
 		if z != ziel:
 			falsch.append_array(ZIELE[z])
+	falsch = falsch.filter(func(w: String) -> bool: return not w in NICHT.get(ziel, []))
 	falsch.shuffle()
 	for i in 3:
 		linsen[i].zeige_bild(_folge[aufgabe] if i == richtig else falsch.pop_back())
@@ -343,11 +359,14 @@ func tippen(p: Vector2) -> void:
 		if d.getroffen(p):
 			d.antippen()
 			return
+	if phase == "wahl":
+		for l in wahl:
+			if l.getroffen(p):
+				_starten(l.wort)
+				return
 	for i in 3:
 		if linsen[i].getroffen(p):
-			if phase == "wahl":
-				_starten(linsen[i].wort)
-			elif phase == "frage" or (phase == "zeigen" and linsen[2].scale.x > 0.6):
+			if phase == "frage" or (phase == "zeigen" and linsen[2].scale.x > 0.6):
 				antwort(i)
 			return
 	if drache.getroffen(p) or schild.getroffen(p):

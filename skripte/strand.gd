@@ -21,6 +21,7 @@ var _vorn: Array = []                    # antippbare Dinge, vorderstes zuerst
 var _noten: Ding                         # fuehrt zum ABC-Lied
 var _rohr: Ding                          # fuehrt zum Fernrohr-Spiel
 var _rutsche: Ding                       # fuehrt zur Silbenrutsche
+var _trommel: Ding                       # fuehrt zur Fasstrommel
 var _belegt := {}                        # laufende Naturereignisse (Meer, Palme, Wasserfall)
 var _ruhe := 0.0
 
@@ -37,13 +38,16 @@ func _ready() -> void:
 	_noten = Ding.neu("knopf_noten", Vector2(132, 208), 160.0, false)
 	_noten.aktion = _zum_lied
 	add_child(_noten)
-	_vorn = [_noten, krebs, muschel, pinguin, drache, roboter, _rutsche, _rohr, truhe, fass, papagei, schiff]
+	_vorn = [_noten, krebs, muschel, pinguin, drache, _trommel, roboter, _rutsche, _rohr, truhe, fass, papagei, schiff]
 	Klang.dauerschleife("meer", -9.0)
 	for a in OS.get_cmdline_user_args():
 		if a == "--film":
 			add_child(load("res://werkzeuge/film.gd").new())
 		if a.begins_with("--fernrohr"):
 			get_tree().change_scene_to_file.call_deferred("res://szenen/fernrohr.tscn")
+			return
+		if a.begins_with("--trommel"):
+			get_tree().change_scene_to_file.call_deferred("res://szenen/trommel.tscn")
 			return
 		if a.begins_with("--rutsche"):
 			get_tree().change_scene_to_file.call_deferred("res://szenen/rutsche.tscn")
@@ -124,6 +128,9 @@ func _figuren() -> void:
 	muschel = Ding.neu("muschel_zu", Vector2(176, 1010), 104.0)
 	muschel.aktion = _muschel_auf
 	add_child(muschel)
+	_trommel = Ding.neu("trommel", Vector2(1338, 1000), 118.0)
+	_trommel.aktion = _zur_trommel
+	add_child(_trommel)
 	krebs = Ding.neu("krebs", Vector2(1716, 1040), 96.0)
 	krebs.aktion = _krebs_laeuft
 	add_child(krebs)
@@ -146,7 +153,7 @@ func _process(delta: float) -> void:
 	if _ruhe > 7.0:
 		# niemand tippt: ein zufaelliges Ding macht auf sich aufmerksam
 		_ruhe = 0.0
-		var d: Ding = [truhe, fass, muschel, krebs, papagei, _rohr, _rutsche, _noten].pick_random()
+		var d: Ding = [truhe, fass, muschel, krebs, papagei, _rohr, _rutsche, _trommel, _noten].pick_random()
 		if not d.beschaeftigt:
 			d.federn(0.08)
 			Teilchen.einmal(self, d.position - Vector2(0, d.hoehe * 0.7), "sterne")
@@ -209,6 +216,12 @@ func _zum_fernrohr() -> void:
 	Klang.spiele("glitzer")
 	await _rohr.federn().finished
 	get_tree().change_scene_to_file("res://szenen/fernrohr.tscn")
+
+
+func _zur_trommel() -> void:
+	Klang.spiele("trommel_1")
+	await _trommel.federn().finished
+	get_tree().change_scene_to_file("res://szenen/trommel.tscn")
 
 
 func _zur_rutsche() -> void:

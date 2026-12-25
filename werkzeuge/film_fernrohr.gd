@@ -5,9 +5,13 @@ extends Node
 
 func _ready() -> void:
 	var s = get_parent()
+	var buchstabe := 0
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--buchstabe="):
+			buchstabe = s.ZIELE.keys().find(a.trim_prefix("--buchstabe="))
 	await _warte(s, "wahl", 2.6)
-	s.tippen(s.linsen[0].global_position)
-	for a in 4:
+	s.tippen(s.wahl[buchstabe].global_position)
+	for a in (1 if "--kurz" in OS.get_cmdline_user_args() else 4):
 		await _warte(s, "frage", 1.0)
 		if a == 1:
 			var i := 0 if s.richtig != 0 else 1

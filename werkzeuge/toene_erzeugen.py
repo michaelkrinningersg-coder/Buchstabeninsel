@@ -56,6 +56,13 @@ def speichern(name, x, pegel=.7):
                         str(ZIEL / f"{name}.ogg")], check=True)
 
 
+# Fasstrommel: tiefer Bauch, kurzes Fell-Patschen, drei Tonhoehen
+for i, f in enumerate((98, 116, 138), 1):
+    x = t(.6)
+    bauch = np.sin(2 * np.pi * np.cumsum(f * (1 + .55 * np.exp(-x * 38))) / SR) * huell(len(x), .002, .15)
+    fell = np.sin(2 * np.pi * f * 2.27 * x) * huell(len(x), .002, .06) * .35 + np.sin(2 * np.pi * f * 3.6 * x) * huell(len(x), .001, .035) * .2
+    speichern(f"trommel_{i}", bauch + fell + np.pad(bandrausch(.05, 300, 2600) * huell(int(SR * .05), .001, .012), (0, len(x) - int(SR * .05))) * .5, .8)
+
 # Meer: 16 s, nahtlos (Anfang und Ende ueberblendet)
 d, u = 18.0, 2.0
 x = t(d)

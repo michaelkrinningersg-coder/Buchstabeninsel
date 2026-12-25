@@ -297,6 +297,11 @@ if __name__ == "__main__":
         (ZIEL / "w_bus_alt.png").unlink(); daten["dinge"].pop("w_bus_alt")
         daten["dinge"] |= dinge("bus.png", ["w_omnibus"], 420, reihen=1) | dinge("klotz.png", ["klotz"], 460, reihen=1)
         cv2.imwrite(str(ZIEL / "bucht.png"), cv2.resize(lesen("bucht.png")[..., :3], (1920, 1084), interpolation=cv2.INTER_AREA))
+    if (ROH / "trommel.png").exists():
+        daten["dinge"] |= dinge("trommel.png", ["trommel", "stein", "inselchen"], 620, reihen=1)
+        cv2.imwrite(str(ZIEL / "lagune.png"), cv2.resize(lesen("lagune.png")[..., :3], (1920, 1084), interpolation=cv2.INTER_AREA))
+        daten["dinge"] |= dinge("worte6.png", ["w_lampe", "w_leiter", "w_lama", "w_insel", "w_iglu", "w_imker"], 420)
+        daten["dinge"] |= dinge("worte7.png", ["w_saege", "w_seife", "w_salat", "w_sofa", "w_lokomotive", "w_libelle"], 420)
     b = lesen("schiff.png")
     ys, xs = np.where(b[..., 3] > 20)
     t = farbrand(b[ys.min():ys.max() + 1, xs.min():xs.max() + 1])

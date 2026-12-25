@@ -40,4 +40,7 @@ Konzept mit allen Entscheidungen: https://claude.ai/artifact/CpZmPU1AH664VoGHJux
 - Wortbilder eindeutig wählen: kein Bild, das ein Kind anders nennen könnte und das dann mit dem gesuchten Laut beginnt.
 - Silben: nie zwei einzeln gesprochene Laute aneinanderhängen, der Übergang fehlt dann. `werkzeuge/silben_bauen.py` dehnt eine echte
   Silbe; der gehaltene Laut (`halt_m`) hat dieselbe Tonhöhe wie der Anfang von `zug_ma`, damit der Anschluss nicht zu hören ist.
-- Freigegeben: Fernrohr (24.12.), ABC-Lied gesungen (24.12.).
+- Silbenwörter für die Trommel: `werkzeuge/trommel_silben.py` richtet das Wort an seiner Lautfolge aus und schneidet dort. Neue Wörter in die Liste `W`.
+- Einen Buchstaben ergänzen: Wörter in `fernrohr.gd` (`ZIELE`, unklare in `NICHT`), Silben in `rutsche.gd` (`WORT`), dazu `laut_`, `halt_`,
+  `silbe_`, `langsam_`, `zug_`, `z_`, `f_` aus `silben_bauen.py`. „Schmetterling“ ist kein S-Wort, er klingt „sch“.
+- Freigegeben: Fernrohr (24.12.), ABC-Lied gesungen (24.12.), Silbenrutsche (25.12.).

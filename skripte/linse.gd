@@ -11,6 +11,7 @@ var himmel: Sprite2D
 var schrift: Label
 var leuchten: Sprite2D
 var gedimmt := false
+var groesse := 1.0                 # Groesse im offenen Zustand
 var _t := randf() * 6.0
 var _bild_s := Vector2.ONE
 
@@ -76,7 +77,7 @@ func _process(delta: float) -> void:
 func auf() -> Tween:
 	Klang.spiele("plopp", -6.0, randf_range(0.9, 1.1))
 	var tw := create_tween()
-	tw.tween_property(self, "scale", Vector2.ONE, 0.32).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(self, "scale", Vector2.ONE * groesse, 0.32).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	return tw
 
 
@@ -111,9 +112,9 @@ func strahlen(an: bool) -> void:
 
 func jubeln() -> void:
 	var tw := create_tween()
-	tw.tween_property(self, "scale", Vector2.ONE * 1.16, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.tween_property(self, "scale", Vector2.ONE * 1.08, 0.2)
+	tw.tween_property(self, "scale", Vector2.ONE * groesse * 1.16, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(self, "scale", Vector2.ONE * groesse * 1.08, 0.2)
 
 
 func getroffen(p: Vector2) -> bool:
-	return scale.x > 0.6 and global_position.distance_to(p) < DURCHMESSER * 0.52
+	return scale.x > groesse * 0.6 and global_position.distance_to(p) < DURCHMESSER * 0.52 * groesse
