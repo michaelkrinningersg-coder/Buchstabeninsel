@@ -1,5 +1,5 @@
 extends Node
-## Selbsttest des Hoehleneingangs: Bild, dann fuehrt das Tablett ins Spiel „Truhe fuellen“.
+## Selbsttest des Hoehleneingangs: Bild, dann treffen drei Punkte ihre Spiele.
 var ordner := "user://"
 
 
@@ -8,10 +8,10 @@ func _ready() -> void:
 	await get_tree().create_timer(1.6).timeout
 	await bild("h0_hoehle")
 	var baum := get_tree()
-	for ziel in [["truhe", s.truhe.position - Vector2(0, 100)], ["schatz", s.tablett.position - Vector2(0, 100)]]:
+	for ziel in [["truhe", s.truhe.position - Vector2(0, 100)], ["tablett", s.tablett.position - Vector2(0, 100)], ["paar", s.paar.position - Vector2(0, 60)]]:
 		if s == null or not is_instance_valid(s):
 			break
-		print("AUFGABE trifft ", ziel[0], " ", s.get(("truhe" if ziel[0] == "truhe" else "tablett")).getroffen(ziel[1]))
+		print("AUFGABE trifft ", ziel[0], " ", s.get(ziel[0]).getroffen(ziel[1]))
 	print("PROBE FERTIG")
 	baum.quit()
 

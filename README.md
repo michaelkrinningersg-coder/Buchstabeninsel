@@ -3,7 +3,7 @@
 Lernspiel für den Touch-Bildschirm: Laute, Buchstaben, Silben, später Schreiben und Rechnen.
 Gebaut mit Godot 4.7.1, läuft als einzelne exe unter Windows, ohne Internet.
 
-**Stand 0.13.0:** Pirateninsel mit sieben Lernspielen, neunzehn Buchstaben, Schiff, Sammelalbum und Aufnahmeseite für eigene Laute. Drache, Roboter und Piratenpinguin regen sich auch von selbst,
+**Stand 0.14.0:** Pirateninsel mit acht Lernspielen, neunzehn Buchstaben, Schiff, Sammelalbum und Aufnahmeseite für eigene Laute. Drache, Roboter und Piratenpinguin regen sich auch von selbst,
 Truhe, Fass, Muschel, Krebs, Papagei, Schiff, Palmen, Meer und Wasserfall lassen sich antippen.
 
 Das **Fernrohr** am Strand öffnet das erste Lernspiel: Buchstabe wählen (M, A, O, L, I, S und E, N, T, R, F, P), dann das Bild antippen, das mit diesem Laut
@@ -15,6 +15,7 @@ Jede Runde bringt zuerst die Silben, die noch am wenigsten geübt sind.
 
 Die **Schatzhöhle** (Truhe am Strand antippen): Auf dem Schild steht eine Zahl bis 10, so viele Münzen kommen auf das Tablett mit zwei Fünferreihen. Danach zählt der Drache mit.
 Im zweiten Spiel wirft der Pinguin Münzen in die Truhe oder nimmt welche heraus: **Wie viele sind jetzt drin?** Zur Lösung kommen die Münzen heraus und die Rechnung (3 + 2 = 5) erscheint.
+Im dritten Spiel wird ein **Schatz auf zwei Kisten verteilt**: möglichst viele Wege finden, dann die fehlende Zahl nennen.
 
 Die **Fasstrommel**: Wörter in Silben trommeln, bei jedem Schlag hüpft der Pinguin einen Stein weiter. Erst gemeinsam, dann allein
 („Wie oft musst du trommeln?“). Stimmt die Zahl nicht, wird das Wort in Silben vorgesprochen, und jede Silbe bekommt ihren Bogen.

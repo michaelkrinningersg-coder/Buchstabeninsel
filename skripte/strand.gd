@@ -54,7 +54,7 @@ func _ready() -> void:
 		if a.begins_with("--fernrohr"):
 			get_tree().change_scene_to_file.call_deferred("res://szenen/fernrohr.tscn")
 			return
-		for z in ["werft", "auslaufen", "album", "lesen", "schreiben", "aufnahme", "schatz", "truhe", "hoehle"]:
+		for z in ["werft", "auslaufen", "album", "lesen", "schreiben", "aufnahme", "schatz", "truhe", "teilen", "hoehle"]:
 			if a == "--" + z:
 				get_tree().change_scene_to_file.call_deferred("res://szenen/%s.tscn" % z)
 				return

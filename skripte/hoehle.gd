@@ -1,10 +1,12 @@
 extends Node2D
-## Eingang der Schatzhoehle: Das Kind tippt an, was es spielen moechte. Tablett = Truhe fuellen, Truhe = Wie viele sind drin?
+## Eingang der Schatzhoehle: Das Kind tippt an, was es spielen moechte. Tablett = Truhe fuellen,
+## grosse Truhe = Wie viele sind drin?, zwei kleine Truhen = Schatz aufteilen.
 
 var drache: Drache
 var zurueck: Ding
 var tablett: Ding
 var truhe: Ding
+var paar: Ding
 var _spring: Array[Muenze] = []
 var _t := 0.0
 var _fertig := false
@@ -17,14 +19,14 @@ func _ready() -> void:
 	h.position.y = -2
 	add_child(h)
 	Klang.dauerschleife("meer", -27.0)
-	tablett = Ding.neu("tablett", Vector2(730, 900), 262.0)
+	tablett = Ding.neu("tablett", Vector2(700, 790), 236.0)
 	tablett.aktion = _los.bind("schatz", tablett)
 	add_child(tablett)
 	for i in 7:
-		var m := Muenze.neu((load("res://skripte/schatz.gd").mulde(i) - load("res://skripte/schatz.gd").TABLETT) * 0.7035, 70.0)
+		var m := Muenze.neu((load("res://skripte/schatz.gd").mulde(i) - load("res://skripte/schatz.gd").TABLETT) * 0.6338, 63.0)
 		m.scale.y *= 0.88
 		tablett.add_child(m)
-	truhe = Ding.neu("truhe_leer", Vector2(1330, 880), 400.0)
+	truhe = Ding.neu("truhe_leer", Vector2(1330, 776), 350.0)
 	truhe.aktion = _los.bind("truhe", truhe)
 	add_child(truhe)
 	var ebene := Node2D.new()
@@ -32,13 +34,23 @@ func _ready() -> void:
 	var rand := Sprite2D.new()
 	rand.texture = load("res://bilder/truhe_rand.png")
 	rand.centered = false
-	rand.scale = Vector2.ONE * 400.0 / rand.texture.get_height()
+	rand.scale = Vector2.ONE * 350.0 / rand.texture.get_height()
 	rand.position = -Vector2(rand.texture.get_width() * 0.5, rand.texture.get_height()) * rand.scale
 	truhe.add_child(rand)
 	for i in 3:
-		var m := Muenze.neu(Vector2(-60 + i * 74, -150), 78.0)
+		var m := Muenze.neu(Vector2(-52 + i * 65, -132), 69.0)
 		ebene.add_child(m)
 		_spring.append(m)
+	paar = Ding.neu("truhe_leer", Vector2(900, 1040), 214.0)
+	paar.aktion = _los.bind("teilen", paar)
+	add_child(paar)
+	var zwei := Ding.neu("truhe_leer", Vector2(252, 0), 214.0)
+	paar.add_child(zwei)
+	for i in 2:
+		for n in [3, 2][i]:
+			var m := Muenze.neu(Vector2(i * 252.0 + 10.0 + (n - ([3, 2][i] - 1) * 0.5) * 60.0, -218.0), 54.0)
+			m.ringfarbe = Boegen.FARBEN[i]
+			paar.add_child(m)
 	drache = Drache.new()
 	drache.position = Vector2(236, 1016)
 	drache.scale = Vector2.ONE * 0.74
@@ -67,7 +79,7 @@ func _process(delta: float) -> void:
 	for i in _spring.size():
 		var u := fposmod(_t * 0.55 - i * 0.16, 1.0)
 		var hub := sin(clampf(u / 0.55, 0.0, 1.0) * PI)
-		_spring[i].position.y = -120.0 - hub * 215.0
+		_spring[i].position.y = -106.0 - hub * 190.0
 		_spring[i].rotation = hub * 0.5 * (i - 1)
 
 
@@ -99,8 +111,8 @@ func tippen(p: Vector2) -> void:
 	Tippring.zeigen(self, p)
 	if _fertig:
 		return
-	for d in [zurueck, tablett, truhe]:
-		if d.getroffen(p):
+	for d in [zurueck, paar, tablett, truhe]:
+		if d.getroffen(p) or d == paar and Rect2(paar.position + Vector2(120, -240), Vector2(260, 250)).has_point(p):
 			d.antippen()
 			return
 	if drache.getroffen(p):
