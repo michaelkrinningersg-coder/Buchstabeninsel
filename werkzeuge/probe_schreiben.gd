@@ -11,7 +11,7 @@ func _ready() -> void:
 	Stand.daten.schiff = {"teile": 12, "gebaut": 12}
 	await get_tree().create_timer(1.2).timeout
 	await bild("s0_wahl")
-	for z in (["M"] if "--kurz" in OS.get_cmdline_user_args() else ["M", "E", "N", "T", "R", "F", "P"]):
+	for z in (["M"] if "--kurz" in OS.get_cmdline_user_args() else ["M", "U", "D", "H", "K", "W", "B", "G"]):
 		while s.phase != "wahl":
 			await get_tree().process_frame
 		await get_tree().create_timer(0.7).timeout

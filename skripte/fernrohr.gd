@@ -1,3 +1,4 @@
+class_name Fernrohr
 extends Node2D
 ## Fernrohr-Spiel: Welches der drei Bilder faengt mit dem gesuchten Laut an?
 ## Ablauf einer Aufgabe: Bilder zeigen und benennen -> Frage mit Laut -> antippen.
@@ -16,15 +17,28 @@ const ZIELE := {
 	"R": ["rakete", "roboter", "ring", "regenbogen", "rucksack"],
 	"F": ["fisch", "frosch", "fuchs", "feder", "fahrrad"],
 	"P": ["pinguin", "papagei", "pilz", "palme", "pizza"],
+	"U": ["uhu", "uhr", "ufo", "unterhose"],
+	"D": ["drache", "dino", "delfin", "dose", "daumen"],
+	"H": ["hund", "hase", "haus", "hose", "hut", "herz"],
+	"K": ["katze", "kuh", "krebs", "kamel", "koffer", "kuchen", "krone"],
+	"W": ["wal", "wolke", "wolf", "wurm", "wuerfel"],
+	"B": ["baum", "boot", "ball", "baer", "biene", "buch", "banane"],
+	"G": ["gabel", "gurke", "geist", "giraffe", "gitarre"],
 }
-const ANDERE := ["kuh", "hund", "baum", "boot", "krebs", "katze", "banane", "schmetterling"]
-## Nicht als falsches Bild zeigen, weil ein Kind sie anders nennen koennte: Nest als Ei, Rucksack als Tasche, Fahrrad als Rad,
-## Imker als Mann, Ente als Tier, Telefon als Handy. Schmetterling faengt mit S an, klingt aber „sch“.
-const NICHT := {"S": ["schmetterling"], "E": ["nest"], "T": ["rucksack", "ente"], "R": ["fahrrad"], "M": ["imker"], "P": ["frosch"]}
+const ANDERE := ["schmetterling"]
+## Nicht als falsches Bild zeigen, weil ein Kind sie anders nennen koennte: Nest als Ei, Rucksack als Tasche, Uhu als Eule, Ufo als Raumschiff,
+## Wurm als Regenwurm, Wal als Fisch, Daumen als Hand, Ente als Kueken, Tasse als Kaffee, Hase als Kaninchen, Palme als Baum, Biene als Wespe,
+## Kuchen als Torte, Baer als Teddy. Schmetterling faengt mit S an, klingt aber „sch“.
+const NICHT := {
+	"S": ["schmetterling"], "E": ["nest", "uhu"], "T": ["rucksack", "ente", "koffer", "kuchen", "baer"], "R": ["fahrrad", "ufo", "wurm"],
+	"M": ["imker"], "P": ["frosch"], "F": ["wal", "daumen"], "H": ["daumen", "unterhose", "wolf", "wolke"],
+	"K": ["ente", "tasse", "frosch", "hase", "dose"], "W": ["uhr", "biene"], "B": ["palme", "dose"],
+}
+const REIHEN := [6, 6, 7]                    # Buchstabengruppen, eine je Zeile
 const AUFGABEN := 6
 const PLAETZE := [Vector2(520, 742), Vector2(955, 742), Vector2(1390, 742)]
 const WAHL_ORT := Vector2(960, 800)
-const WAHL_ABSTAND := Vector2(222, 236)
+const WAHL_ABSTAND := Vector2(184, 158)
 const LOB := ["p_genau", "p_super", "p_toll"]
 
 var drache: Drache
@@ -104,8 +118,8 @@ func _buehne() -> void:
 		linsen.append(l)
 	for i in ZIELE.size():
 		var l := Linse.new()
-		l.groesse = 0.52
-		l.position = WAHL_ORT + WAHL_ABSTAND * Vector2(i % 6 - 2.5, (i / 6) - 0.5)
+		l.groesse = 0.385
+		l.position = WAHL_ORT + WAHL_ABSTAND * raster(i, REIHEN)
 		add_child(l)
 		wahl.append(l)
 	for i in AUFGABEN:
@@ -119,6 +133,15 @@ func _buehne() -> void:
 	lautsprecher = Ding.neu("knopf_lautsprecher", Vector2(1808, 182), 150.0, false)
 	lautsprecher.aktion = _wiederholen
 	add_child(lautsprecher)
+
+
+## Platz des i-ten Buchstabens in zentrierten Zeilen, in Spalten und Zeilen von der Mitte aus.
+static func raster(i: int, reihen: Array) -> Vector2:
+	var zeile := 0
+	while i >= reihen[zeile]:
+		i -= reihen[zeile]
+		zeile += 1
+	return Vector2(i - (reihen[zeile] - 1) * 0.5, zeile - (reihen.size() - 1) * 0.5)
 
 
 func _muscheln_leeren() -> void:
@@ -148,7 +171,7 @@ func _wahl(erstes_mal: bool) -> void:
 		wahl[i].zeige_buchstabe(z[i])
 		wahl[i].auf()
 		wahl[i].strahlen(Stand.laut(z[i]).runden > 0)
-		await get_tree().create_timer(0.05).timeout
+		await get_tree().create_timer(0.03).timeout
 	if phase == "wahl":
 		await Sprecher.sage((["p_start", 0.25] if erstes_mal else []) + ["p_waehle"])
 

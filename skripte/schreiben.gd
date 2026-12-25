@@ -8,7 +8,7 @@ const HOEHE := 600.0
 const LINSE := Vector2(1600, 520)
 const SPIELRAUM := {1: 88.0, 2: 80.0, 3: 112.0}
 const LOB := ["p_genau", "p_toll"]
-const REIHE := ["I", "L", "O", "S", "A", "M", "T", "F", "E", "P", "N", "R"]     # vom leichten zum schweren Buchstaben
+const REIHE := ["I", "L", "O", "S", "A", "M", "T", "F", "E", "P", "N", "R", "U", "H", "D", "K", "W", "B", "G"]     # vom leichten zum schweren Buchstaben
 
 var drache: Drache
 var pinguin: Pinguin
@@ -105,14 +105,14 @@ func _waehlen(erstes_mal: bool) -> void:
 	_warten = 0.0
 	_leeren()
 	for i in REIHE.size():
-		var k := Klotz.neu(REIHE[i], 168.0)
-		k.position = ORT + Vector2((i % 6 - 2.5) * 208.0, (i / 6) * 236.0 - 20.0)
+		var k := Klotz.neu(REIHE[i], 140.0)
+		k.position = ORT + Fernrohr.raster(i, Fernrohr.REIHEN) * Vector2(172, 188) + Vector2(0, 60)
 		k.scale = Vector2.ZERO
 		if Stand.eintrag("schreiben", REIHE[i]).runden > 0:
 			var s := Sprite2D.new()
 			s.texture = load("res://bilder/schein.png")
-			s.scale = Vector2.ONE * 0.75
-			s.position.y = -84
+			s.scale = Vector2.ONE * 0.62
+			s.position.y = -70
 			s.modulate = Color(1.0, 0.86, 0.3, 0.9)
 			s.show_behind_parent = true
 			k.add_child(s)

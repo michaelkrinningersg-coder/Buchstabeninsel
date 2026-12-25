@@ -14,6 +14,11 @@ const SILBEN := {
 	"feder": "FE-DER", "fahrrad": "FAHR-RAD", "pizza": "PIZ-ZA", "nashorn": "NAS-HORN", "nadel": "NA-DEL", "rucksack": "RUCK-SACK",
 	"tomate": "TO-MA-TE", "elefant": "E-LE-FANT", "rakete": "RA-KE-TE", "roboter": "RO-BO-TER", "telefon": "TE-LE-FON", "pinguin": "PIN-GU-IN",
 	"papagei": "PA-PA-GEI", "erdbeere": "ERD-BEE-RE", "regenbogen": "RE-GEN-BO-GEN",
+	"uhr": "UHR", "haus": "HAUS", "hut": "HUT", "herz": "HERZ", "wal": "WAL", "wurm": "WURM", "wolf": "WOLF", "ball": "BALL", "baer": "BÄR",
+	"buch": "BUCH", "geist": "GEIST", "uhu": "U-HU", "ufo": "U-FO", "dino": "DI-NO", "delfin": "DEL-FIN", "drache": "DRA-CHE", "dose": "DO-SE",
+	"daumen": "DAU-MEN", "hase": "HA-SE", "hose": "HO-SE", "koffer": "KOF-FER", "kamel": "KA-MEL", "kuchen": "KU-CHEN", "krone": "KRO-NE",
+	"wolke": "WOL-KE", "wuerfel": "WÜR-FEL", "biene": "BIE-NE", "gabel": "GA-BEL", "gurke": "GUR-KE", "giraffe": "GI-RAF-FE",
+	"gitarre": "GI-TAR-RE", "unterhose": "UN-TER-HO-SE",
 	"schmetterling": "SCHMET-TER-LING", "lokomotive": "LO-KO-MO-TI-VE",
 }
 const ANLAUTE := {
@@ -29,7 +34,14 @@ const ANLAUTE := {
 	"R": ["rakete", "roboter", "ring", "rucksack", "regenbogen"],
 	"F": ["fisch", "frosch", "fuchs", "feder", "fahrrad"],
 	"P": ["papa", "pinguin", "papagei", "pilz", "palme", "pizza", "pirat"],
-	"*": ["hund", "katze", "kuh", "krebs", "baum", "boot", "banane", "schmetterling"],
+	"U": ["uhu", "uhr", "ufo", "unterhose"],
+	"D": ["drache", "dino", "delfin", "dose", "daumen"],
+	"H": ["hund", "hase", "haus", "hose", "hut", "herz"],
+	"K": ["katze", "kuh", "krebs", "kamel", "koffer", "kuchen", "krone"],
+	"W": ["wal", "wolke", "wolf", "wurm", "wuerfel"],
+	"B": ["baum", "boot", "ball", "baer", "biene", "buch", "banane"],
+	"G": ["gabel", "gurke", "geist", "giraffe", "gitarre"],
+	"*": ["schmetterling"],
 }
 
 

@@ -13,7 +13,7 @@ func _ready() -> void:
 		Stand.eintrag("woerter", w).allein = 1
 	await get_tree().process_frame
 	await get_tree().process_frame
-	s._folge = [["papa", true], ["tomate", true], ["tasse", true], ["pizza", false], ["opa", false], ["pirat", false]]
+	s._folge = [["hase", true], ["wolke", true], ["uhu", true], ["krone", false], ["dino", false], ["gabel", false]]
 	for a in s.AUFGABEN:
 		await _warte(s, "flasche", a)
 		await get_tree().create_timer(0.7).timeout

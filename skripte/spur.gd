@@ -6,7 +6,8 @@ extends Node2D
 ## Striche: Punkte in einem Kasten von 0..1. "l" = Strecken, "c" = Bezierkurven (Startpunkt, dann je drei Punkte),
 ## "p" = Pfad wie in SVG aus M, L und C, "o" = Bogen (Mitte, Halbachsen, Startwinkel, Winkel in Grad; negativ = gegen den Uhrzeigersinn).
 
-const BREIT := {"I": 0.3, "L": 0.62, "A": 0.86, "O": 0.92, "S": 0.68, "M": 0.98, "E": 0.62, "N": 0.82, "T": 0.82, "R": 0.68, "F": 0.60, "P": 0.64}
+const BREIT := {"I": 0.3, "L": 0.62, "A": 0.86, "O": 0.92, "S": 0.68, "M": 0.98, "E": 0.62, "N": 0.82, "T": 0.82, "R": 0.68, "F": 0.60, "P": 0.64,
+	"U": 0.76, "D": 0.76, "H": 0.76, "K": 0.72, "W": 1.16, "B": 0.66, "G": 0.86}
 const STRICHE := {
 	"I": [["l", Vector2(0.5, 0), Vector2(0.5, 1)]],
 	"L": [["l", Vector2(0.12, 0), Vector2(0.12, 1), Vector2(0.95, 1)]],
@@ -22,6 +23,13 @@ const STRICHE := {
 	"N": [["l", Vector2(0.06, 0), Vector2(0.06, 1)], ["l", Vector2(0.06, 0), Vector2(0.94, 1), Vector2(0.94, 0)]],
 	"P": [["l", Vector2(0.08, 0), Vector2(0.08, 1)], ["p", "M .08 0 L .48 0 C .80 0 .97 .10 .97 .27 C .97 .44 .80 .54 .48 .54 L .08 .54"]],
 	"R": [["l", Vector2(0.08, 0), Vector2(0.08, 1)], ["p", "M .08 0 L .48 0 C .78 0 .93 .10 .93 .26 C .93 .42 .78 .52 .48 .52 L .30 .52 L .97 1"]],
+	"U": [["p", "M .06 0 L .06 .62 C .06 .88 .24 1 .5 1 C .76 1 .94 .88 .94 .62 L .94 0"]],
+	"D": [["l", Vector2(0.08, 0), Vector2(0.08, 1)], ["p", "M .08 0 L .38 0 C .76 0 .96 .20 .96 .5 C .96 .80 .76 1 .38 1 L .08 1"]],
+	"H": [["l", Vector2(0.06, 0), Vector2(0.06, 1)], ["l", Vector2(0.94, 0), Vector2(0.94, 1)], ["l", Vector2(0.06, 0.5), Vector2(0.94, 0.5)]],
+	"K": [["l", Vector2(0.08, 0), Vector2(0.08, 1)], ["l", Vector2(0.92, 0), Vector2(0.14, 0.52), Vector2(0.96, 1)]],
+	"W": [["l", Vector2(0.02, 0), Vector2(0.27, 1), Vector2(0.5, 0.12), Vector2(0.73, 1), Vector2(0.98, 0)]],
+	"B": [["l", Vector2(0.08, 0), Vector2(0.08, 1)], ["p", "M .08 0 L .46 0 C .74 0 .88 .09 .88 .24 C .88 .39 .74 .48 .46 .48 C .80 .48 .97 .58 .97 .74 C .97 .91 .80 1 .46 1 L .08 1"]],
+	"G": [["p", "M .92 .17 C .80 .04 .66 0 .53 0 C .20 0 .04 .22 .04 .5 C .04 .78 .22 1 .54 1 C .80 1 .95 .88 .95 .56 L .58 .56"]],
 }
 const RINNE := 92.0
 const SAND_DUNKEL := Color(0.66, 0.49, 0.31)

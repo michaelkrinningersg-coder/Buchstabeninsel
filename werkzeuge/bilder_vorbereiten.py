@@ -320,6 +320,14 @@ if __name__ == "__main__":
                 a[..., :3] = g
             f = 420 / max(a.shape[:2]); a = cv2.resize(farbrand(a), None, fx=f, fy=f, interpolation=cv2.INTER_AREA)
             cv2.imwrite(str(ZIEL / f"w_{w}.png"), a); daten["dinge"]["w_" + w] = [a.shape[1], a.shape[0]]
+    if (ROH / "worte14.png").exists():                    # dritte Buchstabengruppe: U, D, H, K, W, B, G
+        for blatt, worte in (("worte14", "uhr uhu ufo unterhose dino dose"), ("worte15", "daumen hase haus hose hut herz"),
+                             ("worte16", "koffer kamel kuchen krone wal wolke"), ("worte17", "wolf wurm wuerfel ball baer biene"),
+                             ("worte18", "buch gabel gurke geist giraffe gitarre")):
+            daten["dinge"] |= dinge(f"{blatt}.png", ["w_" + w for w in worte.split()], 420)
+        for w in ("drache", "delfin"):
+            a = cv2.imread(str(ZIEL / f"{w}.png"), -1); f = 420 / max(a.shape[:2]); a = cv2.resize(farbrand(a), None, fx=f, fy=f, interpolation=cv2.INTER_AREA)
+            cv2.imwrite(str(ZIEL / f"w_{w}.png"), a); daten["dinge"]["w_" + w] = [a.shape[1], a.shape[0]]
     if (ROH / "post.png").exists():
         daten["dinge"] |= dinge("post.png", ["album", "flaschenpost", "brief"], 1000, reihen=1)
         # der Brief wird breiter gebraucht: nur die Mitte zwischen den beiden Rollen strecken

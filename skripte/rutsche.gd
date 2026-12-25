@@ -5,8 +5,9 @@ extends Node2D
 
 const WORT := {"MA": "mama", "MO": "motorrad", "AM": "ampel", "OM": "omnibus", "LA": "lama", "LO": "lokomotive",
 	"LI": "libelle", "SA": "salat", "SO": "sofa", "IM": "imker",
-	"NA": "nase", "RO": "roboter", "FA": "fahrrad", "FE": "feder", "EN": "ente"}
-const MUND := {"M": 0.0, "L": 0.3, "S": 0.12, "I": 0.4, "A": 0.85, "O": 0.7, "E": 0.5, "N": 0.2, "R": 0.45, "F": 0.1}
+	"NA": "nase", "RO": "roboter", "FA": "fahrrad", "FE": "feder", "EN": "ente",
+	"WA": "wal", "WO": "wolke", "MU": "muschel", "UN": "unterhose"}
+const MUND := {"M": 0.0, "L": 0.3, "S": 0.12, "I": 0.4, "A": 0.85, "O": 0.7, "E": 0.5, "N": 0.2, "R": 0.45, "F": 0.1, "U": 0.35, "W": 0.12}
 const AUFGABEN := 6
 const ORT := Vector2(310, 205)              # linke obere Ecke der Rutsche
 const KANTE := 112.0

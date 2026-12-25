@@ -18,8 +18,15 @@ const LAUTE := [
 	["R", "rakete", "Rakete", "Den Laut hinten im Hals reiben oder rollen, etwa eine Sekunde.", "„er“ sagen"],
 	["F", "fisch", "Fisch", "Zähne auf die Unterlippe und pusten, etwa zwei Sekunden.", "„ef“ sagen"],
 	["P", "pinguin", "Pinguin", "Ganz kurz und ohne Stimme, die Lippen platzen auf.", "„pe“ sagen"],
+	["U", "uhu", "Uhu", "Lippen spitz und rund, den Ton gleichmäßig halten, etwa zwei Sekunden.", "leiser werden"],
+	["D", "dino", "Dino", "Ganz kurz, die Zunge löst sich weich von den Zähnen.", "„de“ sagen"],
+	["H", "hase", "Hase", "Nur ausatmen, als würdest du eine Scheibe anhauchen.", "„ha“ sagen"],
+	["K", "kamel", "Kamel", "Ganz kurz und ohne Stimme, ein kleiner Knacks hinten im Hals.", "„ka“ sagen"],
+	["W", "wal", "Wal", "Zähne auf die Unterlippe und summen, etwa zwei Sekunden.", "„we“ sagen"],
+	["B", "ball", "Ball", "Ganz kurz, die Lippen lösen sich weich.", "„be“ sagen"],
+	["G", "gabel", "Gabel", "Ganz kurz und weich, hinten im Hals.", "„ge“ sagen"],
 ]
-const KURZ := ["T", "P"]                      # Verschlusslaute: nur ein kurzer Luftstoss
+const KURZ := ["T", "P", "D", "K", "B", "G"]                      # Verschlusslaute: nur ganz kurz
 const BRAUN := Color(0.32, 0.18, 0.08)
 
 var phase := "bereit"                        # bereit, aufnahme, pruefen, ende
@@ -99,19 +106,19 @@ func _buehne() -> void:
 	_wahlhaken.scale = Vector2.ONE * 44.0 / _wahlhaken.texture.get_width()
 	add_child(_wahlhaken)
 	for i in LAUTE.size():
-		var b := Klotz.neu(LAUTE[i][0], 94.0)
-		b.position = Vector2(960 + (i - (LAUTE.size() - 1) * 0.5) * 111.0, 288)
+		var b := Klotz.neu(LAUTE[i][0], 82.0)
+		b.position = Vector2(960, 300) + Fernrohr.raster(i, [10, 9]) * Vector2(122, 96)
 		add_child(b)
 		kloetze.append(b)
 		var s := Sprite2D.new()
 		s.texture = load("res://bilder/knopf_haken.png")
-		s.scale = Vector2.ONE * 46.0 / s.texture.get_width()
-		s.position = b.position + Vector2(40, -88)
+		s.scale = Vector2.ONE * 42.0 / s.texture.get_width()
+		s.position = b.position + Vector2(38, -76)
 		add_child(s)
 		haken.append(s)
-	_titel = _schrift("", 56, Rect2(330, 352, 900, 80), HORIZONTAL_ALIGNMENT_LEFT)
-	_hinweis = _schrift("", 36, Rect2(330, 436, 940, 110), HORIZONTAL_ALIGNMENT_LEFT)
-	_nicht = _schrift("", 32, Rect2(330, 548, 940, 50), HORIZONTAL_ALIGNMENT_LEFT, Color(0.66, 0.22, 0.12))
+	_titel = _schrift("", 56, Rect2(330, 360, 900, 80), HORIZONTAL_ALIGNMENT_LEFT)
+	_hinweis = _schrift("", 36, Rect2(330, 442, 940, 110), HORIZONTAL_ALIGNMENT_LEFT)
+	_nicht = _schrift("", 32, Rect2(330, 552, 940, 50), HORIZONTAL_ALIGNMENT_LEFT, Color(0.66, 0.22, 0.12))
 	_bild = Sprite2D.new()
 	_bild.position = Vector2(1448, 476)
 	add_child(_bild)
@@ -442,7 +449,7 @@ func tippen(p: Vector2) -> void:
 			_stimme(w)
 			return
 	for i in LAUTE.size():
-		if Rect2(kloetze[i].position - Vector2(55, 120), Vector2(110, 134)).has_point(p):
+		if Rect2(kloetze[i].position - Vector2(58, 90), Vector2(116, 98)).has_point(p):
 			_waehle(i)
 			_anhoeren()
 			return

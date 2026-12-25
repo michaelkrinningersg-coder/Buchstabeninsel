@@ -13,7 +13,7 @@ func _ready() -> void:
 		if a.begins_with("--buchstabe="):
 			buchstabe = s.ZIELE.keys().find(a.trim_prefix("--buchstabe="))
 	await _warte_auf(s, "wahl")
-	await get_tree().create_timer(1.2).timeout
+	await get_tree().create_timer(3.0).timeout
 	await bild("f01_wahl")
 	s.tippen(s.wahl[buchstabe].global_position)
 	for a in s.AUFGABEN:

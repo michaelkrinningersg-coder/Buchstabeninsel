@@ -8,8 +8,10 @@ const WOERTER := ["maus", "hund", "kuh", "fisch", "mond", "baum", "boot", "krebs
 	"saege", "seife", "salat", "sofa", "oma", "limo", "lolli", "lasso",
 	"nest", "nuss", "tisch", "ring", "frosch", "fuchs", "pilz",
 	"nase", "papa", "opa", "tasse", "pirat", "pizza",
+	"uhr", "haus", "hut", "herz", "wal", "wurm", "wolf", "ball", "baer", "buch", "geist",
+	"uhu", "dino", "hase", "hose", "dose", "wolke", "krone", "kuchen", "gabel",
 	"banane", "melone", "ameise", "ananas", "omnibus", "motorrad", "schmetterling", "salami",
-	"tomate", "roboter"]
+	"tomate", "roboter", "gitarre"]
 const AUFGABEN := 6
 const START := Vector2(330, 668)
 const STEINE := [Vector2(610, 690), Vector2(850, 676), Vector2(1090, 690), Vector2(1330, 676)]

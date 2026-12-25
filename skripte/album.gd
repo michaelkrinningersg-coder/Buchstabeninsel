@@ -1,7 +1,7 @@
 extends Node2D
 ## Sammelalbum: Jedes geloeste Wort klebt als Bild auf der Doppelseite seines Anlauts. Antippen spricht Laut und Wort.
 
-const SEITEN := ["M", "A", "O", "L", "I", "S", "E", "N", "T", "R", "F", "P", "*"]
+const SEITEN := ["M", "A", "O", "L", "I", "S", "E", "N", "T", "R", "F", "P", "U", "D", "H", "K", "W", "B", "G", "*"]
 const RUECKEN := 960.0
 const LINKS := Rect2(366, 112, 560, 800)
 const RECHTS := Rect2(1000, 112, 566, 800)
@@ -50,16 +50,16 @@ func _buehne() -> void:
 	for i in SEITEN.size():
 		var k: Node2D
 		if SEITEN[i] == "*":
-			k = Klotz.neu("", 80.0)
+			k = Klotz.neu("", 64.0)
 			var s := Sprite2D.new()
 			s.texture = load("res://bilder/stern.png")
-			s.scale = Vector2.ONE * 58.0 / s.texture.get_width()
-			s.position.y = -40
+			s.scale = Vector2.ONE * 46.0 / s.texture.get_width()
+			s.position.y = -32
 			s.modulate = Color(0.93, 0.62, 0.10)
 			k.add_child(s)
 		else:
-			k = Klotz.neu(SEITEN[i], 80.0)
-		k.position = Vector2(RUECKEN + (i - (SEITEN.size() - 1) * 0.5) * 99.0, 1072)
+			k = Klotz.neu(SEITEN[i], 64.0)
+		k.position = Vector2(RUECKEN + (i - (SEITEN.size() - 1) * 0.5) * 72.0, 1068)
 		add_child(k)
 		reiter.append(k)
 	drache = Drache.new()
@@ -277,7 +277,7 @@ func tippen(p: Vector2) -> void:
 			f.antippen()
 			return
 	for i in reiter.size():
-		if absf(p.x - reiter[i].position.x) < 49.5 and p.y > 965.0:
+		if absf(p.x - reiter[i].position.x) < 36.0 and p.y > 975.0:
 			blaettern(i)
 			return
 	if blaettert:

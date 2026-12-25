@@ -8,6 +8,8 @@ const STUFEN := [
 	["lolli", "lasso", "salami", "salat"],
 	["papa", "opa", "nase", "ente", "tasse"],
 	["pirat", "tomate"],
+	["hase", "hose", "dino", "dose"],
+	["uhu", "wolke", "krone", "gabel"],
 	["banane", "melone", "ananas", "ameise", "pizza"],
 ]
 ## Bilder, die aehnlich klingen oder anfangen: nur wer liest, findet das richtige.
@@ -19,6 +21,8 @@ const AEHNLICH := {
 	"papa": ["palme", "pizza", "papagei"], "opa": ["oma", "papa", "ofen"], "nase": ["nashorn", "nadel", "nest"], "ente": ["esel", "elefant", "ameise"],
 	"tasse": ["tisch", "tomate", "tiger"], "pirat": ["pizza", "pilz", "pinguin"], "tomate": ["telefon", "tiger", "tasse"],
 	"pizza": ["pirat", "pilz", "papa"],
+	"hase": ["hose", "nase", "haus"], "hose": ["hase", "dose", "hut"], "dino": ["dose", "drache", "delfin"], "dose": ["hose", "dino", "daumen"],
+	"uhu": ["uhr", "ufo", "hut"], "wolke": ["wolf", "wal", "wurm"], "krone": ["kuchen", "kamel", "koffer"], "gabel": ["gurke", "geist", "nadel"],
 	"ananas": ["banane", "ameise", "affe"], "ameise": ["ananas", "apfel", "mama"],
 }
 const AUFGABEN := 6
