@@ -265,6 +265,7 @@ func _geloest() -> void:
 	phase = "geloest"
 	Stand.geloest(ziel, hilfen)
 	var l := linsen[richtig]
+	Stand.sammeln(l.wort)
 	for k in 3:
 		linsen[k].strahlen(k == richtig)
 		if k != richtig:
@@ -332,6 +333,13 @@ func _runde_fertig() -> void:
 	pinguin.antippen()
 	drache.staunen()
 	await Sprecher.sage(["p_geschafft", 0.8])
+	if phase == "ende":
+		return
+	if Stand.teil_verdienen():
+		Stand.weiter = "res://szenen/fernrohr.tscn"
+		phase = "ende"
+		get_tree().change_scene_to_file("res://szenen/werft.tscn")
+		return
 	_wahl(false)
 
 

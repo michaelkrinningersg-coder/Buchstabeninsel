@@ -56,6 +56,10 @@ def speichern(name, x, pegel=.7):
                         str(ZIEL / f"{name}.ogg")], check=True)
 
 
+# Schiffsglocke: unharmonische Teiltoene, die verschieden schnell verklingen
+x = t(1.6)
+speichern("glocke", sum(a * np.sin(2 * np.pi * 880 * k * x) * np.exp(-x * d) for k, a, d in ((1, 1, 2.6), (2.0, .55, 3.4), (2.76, .4, 5), (5.4, .18, 9), (8.9, .07, 16))) * np.clip(x / .002, 0, 1), .55)
+
 # Fasstrommel: tiefer Bauch, kurzes Fell-Patschen, drei Tonhoehen
 for i, f in enumerate((98, 116, 138), 1):
     x = t(.6)

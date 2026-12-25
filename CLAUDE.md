@@ -43,4 +43,11 @@ Konzept mit allen Entscheidungen: https://claude.ai/artifact/CpZmPU1AH664VoGHJux
 - Silbenwörter für die Trommel: `werkzeuge/trommel_silben.py` richtet das Wort an seiner Lautfolge aus und schneidet dort. Neue Wörter in die Liste `W`.
 - Einen Buchstaben ergänzen: Wörter in `fernrohr.gd` (`ZIELE`, unklare in `NICHT`), Silben in `rutsche.gd` (`WORT`), dazu `laut_`, `halt_`,
   `silbe_`, `langsam_`, `zug_`, `z_`, `f_` aus `silben_bauen.py`. „Schmetterling“ ist kein S-Wort, er klingt „sch“.
-- Freigegeben: Fernrohr (24.12.), ABC-Lied gesungen (24.12.), Silbenrutsche (25.12.).
+- Wörter und Silbentrennung stehen nur in `wortschatz.gd` (auch die Album-Seiten). Neues Wort: Bild `w_`, Ton `wort_`, `takt_` je Silbe, Eintrag dort.
+- Gelöstes Wort -> `Stand.sammeln(wort)` (Album). Rundenende -> `Stand.teil_verdienen()`, dann zur Werft und über `Stand.weiter` zurueck ins Spiel.
+- Schiff: `werkzeuge/schiff_teile.py` zerlegt das fertige Bild in zwölf Teile, `schiff.gdshader` blendet sie über eine Karte ein.
+  Werft, Strand und Auslaufen nutzen dieselbe Klasse `Schiff`.
+- Flaschenpost: Das ganze Wort wird erst gesprochen, wenn das richtige Bild gefunden ist. Vorher nur die Silben.
+- Silbenfarben überall gleich: `Boegen.FARBEN` (blau, rot).
+- Freigegeben: Fernrohr (24.12.), ABC-Lied gesungen (24.12.), Silbenrutsche (25.12.), Buchstaben L, I, S (25.12.).
+- Gezeigt, Freigabe offen: Silben unter dem Trommelbild, Schiff, Sammelalbum, Flaschenpost.

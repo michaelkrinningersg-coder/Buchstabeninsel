@@ -201,8 +201,14 @@ func _runde_fertig() -> void:
 	roboter.antippen()
 	drache.staunen()
 	await Sprecher.sage(["s_fertig", 1.0])
-	if phase != "ende":
-		_neue_runde(false)
+	if phase == "ende":
+		return
+	if Stand.teil_verdienen():
+		Stand.weiter = "res://szenen/rutsche.tscn"
+		phase = "ende"
+		get_tree().change_scene_to_file("res://szenen/werft.tscn")
+		return
+	_neue_runde(false)
 
 
 # --- Rutschen ---------------------------------------------------------------
@@ -456,6 +462,7 @@ func antwort(i: int) -> void:
 func _gefunden(t: Silbe) -> void:
 	phase = "geloest"
 	Stand.geloest(silbe, hilfen, "silben")
+	Stand.sammeln(WORT[silbe])
 	t.strahlen(true)
 	t.huepfen()
 	Klang.spiele("glitzer", -5.0)

@@ -1,12 +1,13 @@
 class_name Silbe
 extends Node2D
-## Zwei Holzkloetze nebeneinander, darunter der Silbenbogen. Ursprung ist die Mitte der Unterkante.
+## Holzkloetze nebeneinander (meist zwei), darunter der Silbenbogen. Ursprung ist die Mitte der Unterkante.
 
 var text := ""
 var kante := 140.0
 var kloetze: Array[Klotz] = []
 var leuchten: Sprite2D
 var gedimmt := false
+var farbe := Color(0.80, 0.22, 0.16)
 var bogen := 0.0:                 # 0 = kein Bogen, 1 = ganz gezeichnet
 	set(w):
 		bogen = w
@@ -15,16 +16,17 @@ var luecke := 0.0:                # Abstand zwischen den Kloetzen
 	set(w):
 		luecke = w
 		for i in kloetze.size():
-			kloetze[i].position.x = (i - 0.5) * (kante * 0.98 + w)
+			kloetze[i].position.x = (i - (kloetze.size() - 1) * 0.5) * (kante * 0.98 + w)
 
 
-static func neu(text_: String, kante_: float) -> Silbe:
+static func neu(text_: String, kante_: float, farbe_ := Color(0.80, 0.22, 0.16)) -> Silbe:
 	var s := Silbe.new()
 	s.text = text_
 	s.kante = kante_
+	s.farbe = farbe_
 	s.leuchten = Sprite2D.new()
 	s.leuchten.texture = load("res://bilder/schein.png")
-	s.leuchten.scale = Vector2(kante_ * 4.4, kante_ * 3.0) / 512.0
+	s.leuchten.scale = Vector2(kante_ * (2.4 + text_.length()), kante_ * 3.0) / 512.0
 	s.leuchten.position.y = -kante_ * 0.5
 	s.leuchten.modulate = Color(1.0, 0.86, 0.3, 0.0)
 	s.leuchten.show_behind_parent = true      # sonst liegt der Schein ueber dem Bogen
@@ -41,11 +43,12 @@ func _draw() -> void:
 	if bogen <= 0.01:
 		return
 	var p := PackedVector2Array()
+	var halb := kante * 0.46 * kloetze.size()
 	for i in 41:
 		var u := i / 40.0 * bogen
-		p.append(Vector2(lerpf(-kante * 0.92, kante * 0.92, u), kante * 0.06 + sin(u * PI) * kante * 0.24))
+		p.append(Vector2(lerpf(-halb, halb, u), kante * 0.06 + sin(u * PI) * kante * 0.24))
 	draw_polyline(p, Color(1.0, 0.96, 0.86, 0.9), kante * 0.13, true)
-	draw_polyline(p, Color(0.80, 0.22, 0.16), kante * 0.07, true)
+	draw_polyline(p, farbe, kante * 0.07, true)
 
 
 func auf() -> Tween:
@@ -100,4 +103,14 @@ func huepfen() -> void:
 
 func getroffen(p: Vector2) -> bool:
 	var q := to_local(p)
-	return scale.x > 0.6 and Rect2(-kante * 1.15, -kante * 1.15, kante * 2.3, kante * 1.5).has_point(q)
+	return scale.x > 0.6 and Rect2(-breite() * 0.5 - kante * 0.17, -kante * 1.15, breite() + kante * 0.34, kante * 1.5).has_point(q)
+
+
+func breite() -> float:
+	return kloetze.size() * kante * 0.98
+
+
+## Buchstaben in der Silbenfarbe statt in Holzbraun.
+func faerben() -> void:
+	for k in kloetze:
+		k.schrift.label_settings.font_color = farbe

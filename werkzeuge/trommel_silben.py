@@ -5,17 +5,21 @@ natuerlich gesprochenen Wort geschnitten, mit PSOLA (Praat) etwas gedehnt und be
 Tonhoehe. So klingt es wie Silbenklatschen und nicht wie ein zerhacktes Wort.
 Aufruf: python3 trommel_silben.py <repo> [wort ...]    (schreibt toene/sprache/takt_<wort>_<nr>.ogg und daten/takt.json)
 """
-import json, os, subprocess, sys, numpy as np, librosa, parselmouth, soundfile as sf, torch, torchaudio
+import json, os, shutil, subprocess, sys, numpy as np, librosa, parselmouth, soundfile as sf, torch, torchaudio
 from parselmouth.praat import call
 import phon                                      # Phonemerkennung facebook/wav2vec2-lv-60-espeak-cv-ft
 REPO = sys.argv[1]; R = f"{REPO}/toene/sprache/"; HELL = 1.14
 # Lautfolge je Wort, | trennt Silben. Ein doppelt gesprochener Mitlaut (Af-fe) gehoert zu beiden Silben: +
 W = {"affe": "a f|+ə", "ente": "ɛ n|t ə", "igel": "iː|ɡ ə l", "loewe": "l øː|v ə", "sonne": "z ɔ n|+ə", "katze": "k a t|s ə", "apfel": "a p|f ə l",
      "banane": "b a|n aː|n ə", "melone": "m e|l oː|n ə", "ameise": "a|m a ɪ|z ə", "ananas": "a|n a|n a s", "motorrad": "m oː|t o|r a t",
-     "omnibus": "ɔ m|n i|b ʊ s", "schmetterling": "ʃ m ɛ t|+ɐ|l ɪ ŋ", "mama": "m a|m a", "muschel": "m ʊ ʃ|+ə l", "ampel": "a m|p ə l",
+     "omnibus": "ɔ m|n i|b ʊ s", "schmetterling": "ʃ m ɛ t|+ɐ|l ɪ ŋ", "mama": "m a|m a", "muschel": "m ʊ|ʃ ə l", "ampel": "a m|p ə l",
      "lama": "l aː|m a", "leiter": "l a ɪ|t ɐ", "lampe": "l a m|p ə", "insel": "ɪ n|z ə l", "seife": "z a ɪ|f ə", "sofa": "z oː|f a", "salat": "z a|l aː t",
-     "saege": "z ɛː|ɡ ə", "iglu": "iː|ɡ l u", "imker": "ɪ m|k ɐ", "libelle": "l i|b ɛ l|+ə", "maus": "m a ʊ s", "hund": "h ʊ n t", "kuh": "k uː", "fisch": "f ɪ ʃ",
-     "mond": "m oː n t", "baum": "b a ʊ m"}
+     "saege": "z ɛː|ɡ ə", "iglu": "iː ɡ|l u", "imker": "ɪ m|k ɐ", "libelle": "l i|b ɛ l|+ə", "maus": "m a ʊ s", "hund": "h ʊ n t", "kuh": "k uː", "fisch": "f ɪ ʃ",
+     "mond": "m oː n t", "baum": "b a ʊ m", "boot": "b oː t", "krebs": "k r eː p s", "oma": "oː|m a", "limo": "l iː|m o", "lila": "l iː|l a",
+     "lolli": "l ɔ l|+i", "lasso": "l a s|+o", "salami": "z a|l aː|m i"}
+# Wo die Ausrichtung danebenliegt: Grenze von Hand, oder gleich die gepruefte Silbe von der Rutsche nehmen
+GRENZE = {"salami": {2: .445}}
+AUS_SILBE = {"limo": ["li", "mo"], "lila": ["li", "la"]}
 VORLAUF = {**dict.fromkeys("mnl", .068), **dict.fromkeys("vzfr", .07), **dict.fromkeys("ptkbdɡs", .045)}   # so lange vor der Spitze beginnt ein Mitlaut
 
 
@@ -30,6 +34,7 @@ def grenzen(w, y):
         t = sp[k].start*f-.1; vor = sp[k-1].start*f-.1
         if lauf[k][2]: g[-1][1] = vor+.06; g.append([vor-.03, len(y)/16000])         # Af|fe: das f erklingt in beiden
         else: m = max(t-VORLAUF.get(lauf[k][0], .055), vor+.02); g[-1][1] = m; g.append([m, len(y)/16000])
+    for k, t in GRENZE.get(w, {}).items(): g[k-1][1] = g[k][0] = t
     return g
 
 
@@ -49,6 +54,9 @@ def silbe(y, sr, a, b, nr, n):
 takt = {}; pfad = f"{REPO}/daten/takt.json"
 if os.path.exists(pfad): takt = json.load(open(pfad))
 for w in sys.argv[2:] or [w for w in W if os.path.exists(R+f"wort_{w}.ogg")]:
+    if w in AUS_SILBE:
+        for i, s in enumerate(AUS_SILBE[w]): shutil.copy(f"{R}silbe_{s}.ogg", f"{R}takt_{w}_{i+1}.ogg")
+        takt[w] = len(AUS_SILBE[w]); continue
     y0, sr = librosa.load(R+f"wort_{w}.ogg", sr=None); basis = int(sr/HELL)           # Anhebung rueckgaengig: natuerliche Lage
     g = grenzen(w, librosa.resample(y0, orig_sr=basis, target_sr=16000)); aus = []
     if len(g) == 1: takt[w] = 1; continue                                            # einsilbig: das Spiel nimmt das ganze Wort

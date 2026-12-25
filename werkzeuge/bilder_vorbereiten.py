@@ -302,6 +302,19 @@ if __name__ == "__main__":
         cv2.imwrite(str(ZIEL / "lagune.png"), cv2.resize(lesen("lagune.png")[..., :3], (1920, 1084), interpolation=cv2.INTER_AREA))
         daten["dinge"] |= dinge("worte6.png", ["w_lampe", "w_leiter", "w_lama", "w_insel", "w_iglu", "w_imker"], 420)
         daten["dinge"] |= dinge("worte7.png", ["w_saege", "w_seife", "w_salat", "w_sofa", "w_lokomotive", "w_libelle"], 420)
+    if (ROH / "worte8.png").exists():
+        daten["dinge"] |= dinge("worte8.png", ["w_oma", "w_lolli", "w_limo", "w_salami", "w_lila", "w_lasso"], 420)
+    if (ROH / "post.png").exists():
+        daten["dinge"] |= dinge("post.png", ["album", "flaschenpost", "brief"], 1000, reihen=1)
+        # der Brief wird breiter gebraucht: nur die Mitte zwischen den beiden Rollen strecken
+        a = cv2.imread(str(ZIEL / "brief.png"), -1); f = 470 / a.shape[0]
+        a = cv2.resize(a, None, fx=f, fy=f, interpolation=cv2.INTER_AREA); r = int(a.shape[1] * .21)
+        a = np.hstack([a[:, :r], cv2.resize(a[:, r:-r], (1100 - 2 * r, 470), interpolation=cv2.INTER_CUBIC), a[:, -r:]])
+        cv2.imwrite(str(ZIEL / "brief.png"), a); daten["dinge"]["brief"] = [a.shape[1], a.shape[0]]
+        cv2.imwrite(str(ZIEL / "kajuete.png"), cv2.resize(lesen("kajuete.png")[..., :3], (1920, 1084), interpolation=cv2.INTER_AREA))
+    if (ROH / "brett.png").exists():
+        daten["dinge"] |= dinge("brett.png", ["brett", "hammer"], 1400)
+        cv2.imwrite(str(ZIEL / "buch.png"), cv2.resize(lesen("buch.png")[..., :3], (1920, 1084), interpolation=cv2.INTER_AREA))
     b = lesen("schiff.png")
     ys, xs = np.where(b[..., 3] > 20)
     t = farbrand(b[ys.min():ys.max() + 1, xs.min():xs.max() + 1])

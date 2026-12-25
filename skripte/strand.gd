@@ -7,7 +7,7 @@ const HINTERGRUND_ORT := Vector2(-40, -25)
 var drache: Drache
 var roboter: Roboter
 var pinguin: Pinguin
-var schiff: Ding
+var schiff: Schiff
 var papagei: Ding
 var fass: Ding
 var affe: Ding
@@ -17,6 +17,9 @@ var muschel: Ding
 var palmen: Array[Sprite2D] = []
 var regenbogen: Node2D
 var delfin: Sprite2D
+var _neues := not Stand.neue_bilder().is_empty()
+var _post: Ding
+var _album: Ding
 var _vorn: Array = []                    # antippbare Dinge, vorderstes zuerst
 var _noten: Ding                         # fuehrt zum ABC-Lied
 var _rohr: Ding                          # fuehrt zum Fernrohr-Spiel
@@ -38,7 +41,7 @@ func _ready() -> void:
 	_noten = Ding.neu("knopf_noten", Vector2(132, 208), 160.0, false)
 	_noten.aktion = _zum_lied
 	add_child(_noten)
-	_vorn = [_noten, krebs, muschel, pinguin, drache, _trommel, roboter, _rutsche, _rohr, truhe, fass, papagei, schiff]
+	_vorn = [_noten, _album, krebs, muschel, pinguin, drache, _trommel, roboter, _rutsche, _rohr, truhe, fass, _post, papagei, schiff]
 	Klang.dauerschleife("meer", -9.0)
 	for a in OS.get_cmdline_user_args():
 		if a == "--film":
@@ -46,6 +49,10 @@ func _ready() -> void:
 		if a.begins_with("--fernrohr"):
 			get_tree().change_scene_to_file.call_deferred("res://szenen/fernrohr.tscn")
 			return
+		for z in ["werft", "auslaufen", "album", "lesen"]:
+			if a == "--" + z:
+				get_tree().change_scene_to_file.call_deferred("res://szenen/%s.tscn" % z)
+				return
 		if a.begins_with("--trommel"):
 			get_tree().change_scene_to_file.call_deferred("res://szenen/trommel.tscn")
 			return
@@ -54,6 +61,12 @@ func _ready() -> void:
 			return
 		if a.begins_with("--abc"):
 			get_tree().change_scene_to_file.call_deferred("res://szenen/abc.tscn")
+			return
+		if a.begins_with("--probe-kette=") and not get_tree().root.has_node("Kette"):
+			var kette: Node = load("res://werkzeuge/probe_kette.gd").new()
+			kette.name = "Kette"
+			kette.set("ordner", a.trim_prefix("--probe-kette="))
+			get_tree().root.add_child.call_deferred(kette)
 			return
 		if a.begins_with("--probe="):
 			var probe: Node = load("res://werkzeuge/probe.gd").new()
@@ -91,11 +104,10 @@ func _landschaft() -> void:
 
 
 func _dinge() -> void:
-	schiff = Ding.neu("schiff", Vector2(505, 612), 540.0)
-	schiff.schatten.position.y = -34
-	schiff.aktion = _schiff_wippt
+	schiff = Schiff.neu(Vector2(505, 612), 0.53)
+	schiff.aktion = _zur_werft
 	add_child(schiff)
-	papagei = Ding.neu("papagei", Vector2(766, 350), 96.0, false)
+	papagei = Ding.neu("papagei", Vector2(748, 366), 92.0, false)
 	papagei.aktion = _papagei_fliegt
 	add_child(papagei)
 	affe = Ding.neu("affe", Vector2(985, 712), 118.0, false)
@@ -110,6 +122,17 @@ func _dinge() -> void:
 	truhe = Ding.neu("truhe_zu", Vector2(1252, 800), 176.0)
 	truhe.aktion = _truhe_auf
 	add_child(truhe)
+	_post = Ding.neu("flaschenpost", Vector2(1128, 610), 150.0, false)
+	var wasser := ShaderMaterial.new()
+	wasser.shader = load("res://shader/wasserlinie.gdshader")
+	wasser.set_shader_parameter("linie", 597.0)
+	_post.bild.material = wasser
+	_post.trefferrand = 34.0
+	_post.aktion = _zur_post
+	add_child(_post)
+	_album = Ding.neu("album", Vector2(668, 1062), 176.0)
+	_album.aktion = _zum_album
+	add_child(_album)
 	_rutsche = Ding.neu("rutsche", Vector2(852, 908), 168.0)
 	_rutsche.aktion = _zur_rutsche
 	add_child(_rutsche)
@@ -150,10 +173,13 @@ func _figuren() -> void:
 
 func _process(delta: float) -> void:
 	_ruhe += delta
+	_post.bild.rotation = 0.22 + sin(Time.get_ticks_msec() * 0.0017) * 0.09      # schwappt am Ufer
 	if _ruhe > 7.0:
 		# niemand tippt: ein zufaelliges Ding macht auf sich aufmerksam
 		_ruhe = 0.0
-		var d: Ding = [truhe, fass, muschel, krebs, papagei, _rohr, _rutsche, _trommel, _noten].pick_random()
+		var d: Ding = [truhe, fass, muschel, krebs, papagei, _rohr, _rutsche, _trommel, _noten, _post, _album].pick_random()
+		if _neues and randf() < 0.6:
+			d = _album
 		if not d.beschaeftigt:
 			d.federn(0.08)
 			Teilchen.einmal(self, d.position - Vector2(0, d.hoehe * 0.7), "sterne")
@@ -230,20 +256,28 @@ func _zur_rutsche() -> void:
 	get_tree().change_scene_to_file("res://szenen/rutsche.tscn")
 
 
+func _zur_post() -> void:
+	Klang.spiele("glitzer")
+	await _post.federn().finished
+	get_tree().change_scene_to_file("res://szenen/lesen.tscn")
+
+
+func _zum_album() -> void:
+	Klang.spiele("glitzer")
+	await _album.federn().finished
+	get_tree().change_scene_to_file("res://szenen/album.tscn")
+
+
 func _zum_lied() -> void:
 	Klang.spiele("glitzer")
 	await _noten.federn().finished
 	get_tree().change_scene_to_file("res://szenen/abc.tscn")
 
 
-func _schiff_wippt() -> void:
+func _zur_werft() -> void:
 	Klang.spiele("knarz")
-	var tw := create_tween()
-	for w in [0.035, -0.03, 0.02, -0.012, 0.0]:
-		tw.tween_property(schiff.bild, "rotation", w, 0.3).set_trans(Tween.TRANS_SINE)
-	if not papagei.beschaeftigt:
-		papagei.antippen()
-	await tw.finished
+	await schiff.wippen().finished
+	get_tree().change_scene_to_file("res://szenen/%s.tscn" % ("auslaufen" if Stand.schiff().gebaut >= 12 else "werft"))
 
 
 func _papagei_fliegt() -> void:

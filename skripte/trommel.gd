@@ -3,12 +3,10 @@ extends Node2D
 ## Erst gemeinsam (jeder Schlag spricht seine Silbe), dann allein (Wie oft musst du trommeln?).
 ## Hilfe: 1. Silben noch einmal hoeren, 2. die Boegen bleiben stehen, 3. gemeinsam trommeln.
 
-const WOERTER := {
-	1: ["maus", "hund", "kuh", "fisch", "mond", "baum"],
-	2: ["affe", "ente", "igel", "loewe", "katze", "sonne", "apfel", "mama", "muschel",
-		"lama", "lampe", "leiter", "insel", "iglu", "imker", "saege", "seife", "salat", "sofa"],
-	3: ["banane", "melone", "ameise", "ananas", "omnibus", "motorrad", "schmetterling"],
-}
+const WOERTER := ["maus", "hund", "kuh", "fisch", "mond", "baum", "boot", "krebs",
+	"affe", "ente", "igel", "loewe", "katze", "sonne", "apfel", "mama", "muschel", "lama", "lampe", "leiter", "insel", "iglu", "imker",
+	"saege", "seife", "salat", "sofa", "oma", "limo", "lolli", "lasso",
+	"banane", "melone", "ameise", "ananas", "omnibus", "motorrad", "schmetterling", "salami"]
 const AUFGABEN := 6
 const START := Vector2(330, 668)
 const STEINE := [Vector2(610, 690), Vector2(850, 676), Vector2(1090, 690), Vector2(1330, 676)]
@@ -72,11 +70,11 @@ func _buehne() -> void:
 	pinguin.position = START
 	add_child(pinguin)
 	linse = Linse.new()
-	linse.position = Vector2(960, 212)
+	linse.position = Vector2(960, 196)
 	linse.groesse = 0.9
 	add_child(linse)
 	boegen = Boegen.new()
-	boegen.position = Vector2(960, 424)
+	boegen.position = Vector2(960, 456)
 	add_child(boegen)
 	drache = Drache.new()
 	drache.position = Vector2(205, 1018)
@@ -110,8 +108,12 @@ func _neue_runde(erstes_mal: bool) -> void:
 		m.modulate = Color(0.95, 0.95, 0.95, 0.42)
 	var geuebt: bool = Stand.eintrag("trommeln", "runden").runden > 0
 	var topf := {}
-	for n in WOERTER:
-		topf[n] = WOERTER[n].duplicate()
+	for w in WOERTER:
+		var n: int = Wortschatz.silben(w).size()
+		if not topf.has(n):
+			topf[n] = []
+		topf[n].append(w)
+	for n in topf:
 		topf[n].shuffle()
 	var anzahlen := [2, 3, 1, 3, 2, 1 + randi() % 3]
 	if geuebt:
@@ -129,10 +131,8 @@ func _neue_runde(erstes_mal: bool) -> void:
 func _naechste() -> void:
 	wort = _folge[aufgabe][0]
 	gemeinsam = _folge[aufgabe][1]
-	silben = 0
-	for n in WOERTER:
-		if wort in WOERTER[n]:
-			silben = n
+	boegen.texte = Wortschatz.silben(wort)
+	silben = boegen.texte.size()
 	hilfen = 0
 	_erinnert = 0
 	schlaege = 0
@@ -254,6 +254,7 @@ func _pruefen() -> void:
 func _geloest() -> void:
 	phase = "geloest"
 	Stand.geloest(str(silben), hilfen, "trommeln")
+	Stand.sammeln(wort)
 	Klang.spiele("glitzer", -5.0)
 	Teilchen.einmal(self, linse.position, "sterne")
 	linse.jubeln()
@@ -305,8 +306,14 @@ func _runde_fertig() -> void:
 	roboter.antippen()
 	drache.staunen()
 	await Sprecher.sage(["t_fertig", 1.0])
-	if phase != "ende":
-		_neue_runde(false)
+	if phase == "ende":
+		return
+	if Stand.teil_verdienen():
+		Stand.weiter = "res://szenen/trommel.tscn"
+		phase = "ende"
+		get_tree().change_scene_to_file("res://szenen/werft.tscn")
+		return
+	_neue_runde(false)
 
 
 # --- Pinguin ----------------------------------------------------------------

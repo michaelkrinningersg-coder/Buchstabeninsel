@@ -23,7 +23,6 @@ func _ready() -> void:
 		["12_krebs", s.krebs.position - Vector2(0, 40), 0.7],
 		["13_drache_fliegt", Vector2(470, 700), 1.0],
 		["14_pinguin_rutscht", Vector2(1120, 900), 0.85],
-		["15_schiff", Vector2(560, 380), 0.3],
 		["16_roboter_winkt", Vector2(1530, 760), 0.45],
 	]
 	for p in plan:
@@ -53,6 +52,11 @@ func _ready() -> void:
 		Input.parse_input_event(e)
 		await get_tree().create_timer(0.3).timeout
 		print("EINGABE ", art, ": ", "ok" if ziel.beschaeftigt else "FEHLT")
+	# das Schiff zuletzt: es fuehrt in die Werft, diese Szene endet damit
+	print("SCHIFF ", "ok" if s.schiff.getroffen(Vector2(560, 380)) else "FEHLT")
+	for n in [4, 12]:
+		s.schiff.setze(n)
+		await bild("17_schiff_%d" % n)
 	print("PROBE FERTIG")
 	get_tree().quit()
 
