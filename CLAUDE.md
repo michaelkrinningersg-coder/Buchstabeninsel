@@ -33,7 +33,12 @@ Konzept mit allen Entscheidungen: https://claude.ai/artifact/CpZmPU1AH664VoGHJux
 - Sprachausgaben immer mit einer Phonemerkennung gegenprüfen (wav2vec2-lv-60-espeak-cv-ft), Whisper allein reicht bei Buchstaben nicht.
 - Einzelne Wörter nicht allein sprechen lassen (werden undeutlich), sondern im Satz „Das Wort heißt: Mond. Noch einmal: Mond.“
   (`werkzeuge/woerter_sprechen.py`), dann an der Pause ausschneiden und mit Whisper und Phonemerkennung prüfen.
-- Laute im Spiel: `Sprecher` nimmt zuerst `user://laute/laut_m.wav` bzw. `.ogg`, sonst den Platzhalter aus `toene/sprache/`.
+- Laute im Spiel: `Sprecher` nimmt zuerst `user://laute/laut_m.wav` bzw. `.ogg`, sonst den Drachen aus `toene/sprache/`.
+  Umschalter „Drache / Meine Stimme“ oben auf der Aufnahmeseite (`Stand.daten.stimme`, Wunsch 25.12.); Aufnahmen bleiben bei „Drache“ gespeichert.
+- Stimmenvergleich 25.12. (gleiche Sätze, 32 Wörter, Whisper small): Stimme B 25, Kerstin (Piper) 26, Thorsten (Piper) 28 verstanden.
+  Piper mit Lautschrift `[[ maː ]]` macht einzelne Silben und Laute nicht sauber. GCompris hat nur Buchstabennamen und GPL.
+  KI-Stimmumwandlung (`chatterbox.vc`) taugt für Sätze, zerstört aber gehaltene Laute (aus „mmm“ wird Gebrabbel). Für Laute nur Tonhöhe und
+  Klangfarbe anheben (Praat „Change gender“, Formanten 1,22, Ton 257 Hz), dann bleibt der Laut erhalten.
 
 ## Lernspiele
 - Aufbau wie `fernrohr.gd`: Phasen, drei Hilfestufen, sechs Aufgaben je Runde, Lernstand über `Stand` (`user://stand.json`).
@@ -60,5 +65,5 @@ Konzept mit allen Entscheidungen: https://claude.ai/artifact/CpZmPU1AH664VoGHJux
   natürlichen Satz setzen. Silben nacheinander mit Whisper gegenhören; was nicht verstanden wird, kommt nicht in Trommel oder Flaschenpost.
 - Freigegeben: Fernrohr (24.12.), ABC-Lied gesungen (24.12.), Silbenrutsche, Buchstaben L, I, S, Trommel mit Silben, Schiff,
   Sammelalbum (große Bilder), Flaschenpost (mit gesprochenem Wort), Schreiben im Sand, Aufnahmeseite (alle 25.12.).
-- Gezeigt, Freigabe offen: Buchstaben E, N, T, R, F, P in allen Spielen.
-- Danach gewünscht: Rechnen mit der Schatztruhe.
+- Buchstaben E, N, T, R, F, P freigegeben, alle Buchstaben sofort wählbar (25.12.).
+- In Arbeit: dritte Gruppe U, D, H, K, W, B, G (wartet auf die Entscheidung zur Stimme). Danach gewünscht: Rechnen mit der Schatztruhe.

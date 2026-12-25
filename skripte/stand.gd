@@ -3,7 +3,8 @@ extends Node
 
 const DATEI := "user://stand.json"
 var daten := {"laute": {}, "silben": {}, "trommeln": {}, "woerter": {}, "schreiben": {}, "schiff": {"teile": 0, "gebaut": 0},
-	"album": {}}                    # Wort -> 1 (neu) oder 2 (im Album schon gesehen)
+	"album": {},                    # Wort -> 1 (neu) oder 2 (im Album schon gesehen)
+	"stimme": "eigen"}              # Buchstabenlaute: "eigen" = eigene Aufnahmen, wo vorhanden; "drache" = immer der Drache
 var weiter := ""                   # Spiel, zu dem es nach der Werft zurueckgeht
 
 
@@ -51,6 +52,15 @@ func neue_bilder() -> Array:
 
 func angesehen(w: String) -> void:
 	daten.album[w] = 2
+	_speichern()
+
+
+func eigene_laute() -> bool:
+	return daten.stimme == "eigen"
+
+
+func stimme_waehlen(welche: String) -> void:
+	daten.stimme = welche
 	_speichern()
 
 

@@ -1,6 +1,7 @@
 extends Node2D
 ## Laute selbst einsprechen. Fuer die Eltern, deshalb mit Schrift und hinter einem Knopf, den man gedrueckt halten muss.
-## Die Aufnahmen bleiben auf diesem Rechner (user://laute) und ersetzen sofort die Platzhalter im ganzen Spiel.
+## Die Aufnahmen bleiben auf diesem Rechner (user://laute) und ersetzen die Drachenstimme im ganzen Spiel,
+## solange oben „Meine Stimme“ gewaehlt ist. Mit „Drache“ bleiben sie gespeichert, werden aber nicht benutzt.
 
 const ORDNER := "user://laute"
 const HOECHSTENS := 4.0                      # Sekunden, dann stoppt die Aufnahme von selbst
@@ -42,6 +43,8 @@ var _nicht: Label
 var _status: Label
 var _bild: Sprite2D
 var _schilder := {}
+var wahl := {}                               # "drache" / "eigen" -> Feld oben rechts
+var _wahlhaken: Sprite2D
 var _zeit := 0.0
 
 
@@ -87,7 +90,14 @@ func _buehne() -> void:
 	k.farbe = Color(0.98, 0.93, 0.81)
 	k.position = Vector2(960, 540)
 	add_child(k)
-	_schrift("Laute einsprechen", 54, Rect2(300, 78, 1320, 80))
+	_schrift("Laute einsprechen", 48, Rect2(330, 74, 470, 70), HORIZONTAL_ALIGNMENT_LEFT)
+	_schrift("Im Spiel:", 34, Rect2(850, 83, 180, 60), HORIZONTAL_ALIGNMENT_RIGHT)
+	_wahlfeld("drache", "Drache", Vector2(1160, 108), 226.0)
+	_wahlfeld("eigen", "Meine Stimme", Vector2(1450, 108), 322.0)
+	_wahlhaken = Sprite2D.new()
+	_wahlhaken.texture = load("res://bilder/knopf_haken.png")
+	_wahlhaken.scale = Vector2.ONE * 44.0 / _wahlhaken.texture.get_width()
+	add_child(_wahlhaken)
 	for i in LAUTE.size():
 		var b := Klotz.neu(LAUTE[i][0], 94.0)
 		b.position = Vector2(960 + (i - (LAUTE.size() - 1) * 0.5) * 111.0, 288)
@@ -143,6 +153,41 @@ func _knopf(datei: String, ort: Vector2, hoehe: float, text: String, was: Callab
 	return d
 
 
+## Auswahl oben: Wessen Laute sind im Spiel zu hoeren?
+func _wahlfeld(name_: String, text: String, ort: Vector2, breite: float) -> void:
+	var feld := Kaertchen.new()
+	feld.groesse = Vector2(breite, 72)
+	feld.ecke = 34
+	feld.position = ort
+	add_child(feld)
+	var b := Sprite2D.new()
+	if name_ == "drache":
+		var kopf := AtlasTexture.new()
+		kopf.atlas = load("res://bilder/drache.png")
+		kopf.region = Rect2(268, 8, 492, 420)
+		b.texture = kopf
+	else:
+		b.texture = load("res://bilder/knopf_mikrofon.png")
+	b.scale = Vector2.ONE * 62.0 / b.texture.get_height()
+	b.position = Vector2(-breite * 0.5 + 44, 0)
+	feld.add_child(b)
+	var l := _schrift(text, 32, Rect2(ort.x - breite * 0.5 + 82, ort.y - 27, breite - 90, 54), HORIZONTAL_ALIGNMENT_LEFT)
+	wahl[name_] = feld
+	_schilder[feld] = l
+
+
+func _stimme(welche: String) -> void:
+	Stand.stimme_waehlen(welche)
+	Klang.spiele("plopp", -8.0)
+	_zeigen()
+	_status.text = "Im Spiel spricht jetzt der Drache. Deine Aufnahmen bleiben gespeichert."
+	if welche == "eigen":
+		var da := range(LAUTE.size()).any(func(i: int) -> bool: return FileAccess.file_exists(_pfad(i)))
+		_status.text = "Im Spiel hört man jetzt deine Aufnahmen. Wo eine fehlt, spricht der Drache." if da else "Noch ist nichts aufgenommen. Bis dahin spricht der Drache."
+	await get_tree().create_timer(0.25).timeout
+	Sprecher.sage(["laut_" + LAUTE[nr][0].to_lower()])
+
+
 func _pfad(i: int) -> String:
 	return "%s/laut_%s.wav" % [ORDNER, LAUTE[i][0].to_lower()]
 
@@ -170,6 +215,14 @@ func _zeigen() -> void:
 		haken[i].visible = FileAccess.file_exists(_pfad(i))
 	mikrofon.zeige("knopf_stopp" if phase == "aufnahme" else "knopf_mikrofon")
 	_schilder[mikrofon].text = "Fertig" if phase == "aufnahme" else ("Noch einmal" if phase == "pruefen" else "Aufnehmen")
+	for w in wahl:
+		var an: bool = (w == "eigen") == Stand.eigene_laute()
+		wahl[w].farbe = Color(0.97, 0.78, 0.42) if an else Color(0.86, 0.77, 0.62)
+		wahl[w].hell = 1.0 if an else 0.35
+		wahl[w].modulate.a = 1.0 if an else 0.7
+		_schilder[wahl[w]].modulate.a = 1.0 if an else 0.62
+		if an:
+			_wahlhaken.position = wahl[w].position + Vector2(wahl[w].groesse.x * 0.5 - 14, -30)
 	_an(anhoeren, phase != "aufnahme")
 	_an(behalten, phase == "pruefen")
 	_an(loeschen, phase == "bereit" and FileAccess.file_exists(_pfad(nr)))
@@ -322,7 +375,10 @@ func _anhoeren() -> void:
 	if phase == "pruefen":
 		_spieler.play()
 		return
-	_status.text = "Das ist deine Aufnahme." if FileAccess.file_exists(_pfad(nr)) else "Das ist noch der Platzhalter."
+	if not Stand.eigene_laute():
+		_status.text = "Das ist der Drache."
+	else:
+		_status.text = "Das ist deine Aufnahme." if FileAccess.file_exists(_pfad(nr)) else "Das ist der Drache. Eine Aufnahme gibt es hier noch nicht."
 	Sprecher.sage(["laut_" + LAUTE[nr][0].to_lower()])
 
 
@@ -344,12 +400,14 @@ func _behalten() -> void:
 			break
 	_waehle(weiter)
 	_status.text = "Gespeichert. Alle Laute sind aufgenommen." if FileAccess.file_exists(_pfad(weiter)) else "Gespeichert. Weiter geht es mit %s." % LAUTE[weiter][0]
+	if not Stand.eigene_laute():
+		_status.text = "Gespeichert. Im Spiel spricht aber noch der Drache, siehe oben."
 
 
 func _loeschen() -> void:
 	DirAccess.remove_absolute(_pfad(nr))
 	_waehle(nr)
-	_status.text = "Gelöscht. Jetzt gilt wieder der Platzhalter."
+	_status.text = "Gelöscht. Hier spricht jetzt wieder der Drache."
 
 
 func _zurueck() -> void:
@@ -379,6 +437,10 @@ func tippen(p: Vector2) -> void:
 			return
 	if phase == "aufnahme":
 		return
+	for w in wahl:
+		if Rect2(wahl[w].position - wahl[w].groesse * 0.5, wahl[w].groesse).grow(8).has_point(p):
+			_stimme(w)
+			return
 	for i in LAUTE.size():
 		if Rect2(kloetze[i].position - Vector2(55, 120), Vector2(110, 134)).has_point(p):
 			_waehle(i)

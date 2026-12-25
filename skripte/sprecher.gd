@@ -2,7 +2,8 @@ extends Node
 ## Spricht Ansagen, Woerter und Laute nacheinander. Aufruf: await Sprecher.sage(["p_frage", "laut_m"])
 ## Zahlen in der Liste sind Pausen in Sekunden. Eine neue Ansage unterbricht die alte;
 ## die alte liefert dann false zurueck.
-## Eigene Aufnahmen: Liegt user://laute/laut_m.wav (oder .ogg) vor, wird sie statt des Platzhalters gespielt.
+## Eigene Aufnahmen: Liegt user://laute/laut_m.wav (oder .ogg) vor, wird sie statt der Drachenstimme gespielt,
+## ausser auf der Aufnahmeseite ist „Drache“ gewaehlt (Stand.daten.stimme).
 
 signal faengt_an(teil: String)
 
@@ -62,7 +63,7 @@ func mund() -> float:
 
 
 func _laden(teil: String) -> AudioStream:
-	for endung in ["wav", "ogg"]:
+	for endung in ["wav", "ogg"] if Stand.eigene_laute() else []:
 		var eigen := "user://laute/%s.%s" % [teil, endung]
 		if FileAccess.file_exists(eigen):
 			return AudioStreamWAV.load_from_file(eigen) if endung == "wav" else AudioStreamOggVorbis.load_from_file(eigen)

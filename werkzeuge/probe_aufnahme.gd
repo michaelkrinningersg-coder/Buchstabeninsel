@@ -33,6 +33,14 @@ func _ready() -> void:
 	var strom = Sprecher._laden("laut_m")
 	print("AUFGABE Sprecher nimmt ", strom.get_class(), " ", strom.get_length() if strom else 0)
 	s._waehle(0)
+	s.tippen(s.wahl.drache.position)
+	await get_tree().create_timer(0.6).timeout
+	await bild("e4_drache")
+	print("AUFGABE Drache gewaehlt: ", Stand.daten.stimme, ", Sprecher nimmt ", Sprecher._laden("laut_m").get_class(), ", Aufnahme noch da ", FileAccess.file_exists("user://laute/laut_m.wav"))
+	s.tippen(s.wahl.eigen.position)
+	await get_tree().create_timer(0.6).timeout
+	await bild("e5_eigen")
+	print("AUFGABE Eigene gewaehlt: ", Stand.daten.stimme, ", Sprecher nimmt ", Sprecher._laden("laut_m").get_class(), ", im Stand gespeichert ", JSON.parse_string(FileAccess.get_file_as_string("user://stand.json")).stimme)
 	s.tippen(s.loeschen.position - Vector2(0, 40))
 	await get_tree().create_timer(0.3).timeout
 	print("AUFGABE geloescht ", not FileAccess.file_exists("user://laute/laut_m.wav"), " Sprecher nimmt ", Sprecher._laden("laut_m").get_class())

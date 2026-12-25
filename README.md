@@ -3,7 +3,7 @@
 Lernspiel für den Touch-Bildschirm: Laute, Buchstaben, Silben, später Schreiben und Rechnen.
 Gebaut mit Godot 4.7.1, läuft als einzelne exe unter Windows, ohne Internet.
 
-**Stand 0.9.0:** Pirateninsel mit fünf Lernspielen, zwölf Buchstaben, Schiff, Sammelalbum und Aufnahmeseite für eigene Laute. Drache, Roboter und Piratenpinguin regen sich auch von selbst,
+**Stand 0.9.1:** Pirateninsel mit fünf Lernspielen, zwölf Buchstaben, Schiff, Sammelalbum und Aufnahmeseite für eigene Laute. Drache, Roboter und Piratenpinguin regen sich auch von selbst,
 Truhe, Fass, Muschel, Krebs, Papagei, Schiff, Palmen, Meer und Wasserfall lassen sich antippen.
 
 Das **Fernrohr** am Strand öffnet das erste Lernspiel: Buchstabe wählen (M, A, O, L, I, S und E, N, T, R, F, P), dann das Bild antippen, das mit diesem Laut
@@ -33,6 +33,8 @@ Das **Sammelalbum** (Buch am Strand): Jedes gelöste Wort klebt als Bild auf der
 Antippen spricht Laut und Wort, noch fehlende Bilder sind graue Schatten.
 
 Der Lernstand liegt lokal in `user://stand.json`.
+
+Oben auf der Aufnahmeseite steht der Umschalter **Drache / Meine Stimme**: Er bestimmt, wessen Laute im Spiel zu hören sind. Aufnahmen bleiben dabei immer gespeichert.
 
 Die einzelnen Laute sind noch Platzhalter. Eigene Aufnahmen: am Strand das **Mikrofon oben rechts eineinhalb Sekunden gedrückt halten**, Laut wählen,
 aufnehmen, anhören, behalten. Stille wird abgeschnitten, Brummen entfernt, die Lautstärke angeglichen. Die Dateien liegen nur auf dem Rechner in
