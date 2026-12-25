@@ -7,6 +7,7 @@ var ordner := "user://"
 
 func _ready() -> void:
 	var s = get_parent()
+	Stand.daten.schiff = {"teile": 12, "gebaut": 12}      # sonst geht es am Rundenende in die Werft
 	for a in s.AUFGABEN:
 		await _warte(s, "trommeln", a)
 		await get_tree().create_timer(0.8).timeout

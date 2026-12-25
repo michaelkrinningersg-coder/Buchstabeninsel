@@ -304,6 +304,22 @@ if __name__ == "__main__":
         daten["dinge"] |= dinge("worte7.png", ["w_saege", "w_seife", "w_salat", "w_sofa", "w_lokomotive", "w_libelle"], 420)
     if (ROH / "worte8.png").exists():
         daten["dinge"] |= dinge("worte8.png", ["w_oma", "w_lolli", "w_limo", "w_salami", "w_lila", "w_lasso"], 420)
+    if (ROH / "worte9.png").exists():                     # zweite Buchstabengruppe: E, N, T, R, F, P
+        for blatt, worte in (("worte9", "esel elefant erdbeere nase nest nuss"), ("worte10", "nashorn nadel tomate tiger tasse telefon"),
+                             ("worte11", "tisch rakete regenbogen ring rucksack frosch"), ("worte12", "fuchs feder fahrrad pilz palme pizza")):
+            daten["dinge"] |= dinge(f"{blatt}.png", ["w_" + w for w in worte.split()], 420)
+        daten["dinge"] |= dinge("worte13.png", ["w_papa", "w_opa", "w_pirat"], 420, reihen=1)
+        for w in ("papagei", "pinguin", "roboter"):
+            a = cv2.imread(str(ZIEL / f"{w}.png"), -1)
+            if w == "roboter":                            # im Spiel malt der Shader die Augen, hier gehoeren sie ins Bild
+                g = a[..., :3].copy()
+                for x, y in ((160.6, 284.2), (318.8, 310.9)):
+                    m = (int(x * 16), int(y * 16))
+                    cv2.circle(g, m, 44 * 16, (244, 250, 252), -1, cv2.LINE_AA, 4); cv2.circle(g, (m[0] + 100, m[1] + 60), 21 * 16, (40, 34, 30), -1, cv2.LINE_AA, 4)
+                    cv2.circle(g, (m[0] + 190, m[1] - 60), 8 * 16, (255, 255, 255), -1, cv2.LINE_AA, 4)
+                a[..., :3] = g
+            f = 420 / max(a.shape[:2]); a = cv2.resize(farbrand(a), None, fx=f, fy=f, interpolation=cv2.INTER_AREA)
+            cv2.imwrite(str(ZIEL / f"w_{w}.png"), a); daten["dinge"]["w_" + w] = [a.shape[1], a.shape[0]]
     if (ROH / "post.png").exists():
         daten["dinge"] |= dinge("post.png", ["album", "flaschenpost", "brief"], 1000, reihen=1)
         # der Brief wird breiter gebraucht: nur die Mitte zwischen den beiden Rollen strecken

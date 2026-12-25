@@ -8,6 +8,12 @@ var _t := 0.0
 func _ready() -> void:
 	var s = get_parent()
 	seed(5)
+	var z := "S"
+	var kurz := false
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--buchstabe="):
+			z = a.trim_prefix("--buchstabe=")
+		kurz = kurz or a == "--kurz"
 	while s.phase != "wahl":
 		await get_tree().process_frame
 	await get_tree().create_timer(0.3).timeout
@@ -15,16 +21,20 @@ func _ready() -> void:
 		await get_tree().process_frame
 	await get_tree().create_timer(0.4).timeout
 	for k in s.wahl:
-		if k.zeichen == "S":
+		if k.zeichen == z:
 			s.tippen(k.position - Vector2(0, 90))
 	while s._folge.is_empty():
 		await get_tree().process_frame
-	s._folge = [1, 2, 3]
-	for a in 3:
+	s._folge = [1] if kurz else [1, 2, 3]
+	for a in s._folge.size():
 		while s.phase != "schreiben" or s.aufgabe != a:
 			await get_tree().process_frame
 		await _still()
-		await _schreiben(s, a == 0)
+		await _schreiben(s, a == 0 and not kurz)
+	if kurz:
+		await get_tree().create_timer(3.0).timeout
+		get_tree().quit()
+		return
 	while s.welle.front < 1100.0:
 		await get_tree().process_frame
 	await get_tree().create_timer(1.1).timeout

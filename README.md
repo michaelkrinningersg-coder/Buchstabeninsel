@@ -3,14 +3,14 @@
 Lernspiel für den Touch-Bildschirm: Laute, Buchstaben, Silben, später Schreiben und Rechnen.
 Gebaut mit Godot 4.7.1, läuft als einzelne exe unter Windows, ohne Internet.
 
-**Stand 0.8.0:** Pirateninsel mit fünf Lernspielen, Schiff, Sammelalbum und Aufnahmeseite für eigene Laute. Drache, Roboter und Piratenpinguin regen sich auch von selbst,
+**Stand 0.9.0:** Pirateninsel mit fünf Lernspielen, zwölf Buchstaben, Schiff, Sammelalbum und Aufnahmeseite für eigene Laute. Drache, Roboter und Piratenpinguin regen sich auch von selbst,
 Truhe, Fass, Muschel, Krebs, Papagei, Schiff, Palmen, Meer und Wasserfall lassen sich antippen.
 
-Das **Fernrohr** am Strand öffnet das erste Lernspiel: Buchstabe M, A, O, L, I oder S wählen, dann das Bild antippen, das mit diesem Laut
+Das **Fernrohr** am Strand öffnet das erste Lernspiel: Buchstabe wählen (M, A, O, L, I, S und E, N, T, R, F, P), dann das Bild antippen, das mit diesem Laut
 beginnt. Sechs Aufgaben je Runde. Bei Fehlern wird geholfen: Wort noch einmal hören, ein falsches Bild verblasst, zuletzt gemeinsam lösen.
 
 Die **Silbenrutsche**: Das Kind zieht den Pinguin mit dem M die Rutsche hinunter, dabei klingt „mmm“, bis er an das A stößt: MA.
-Antippen genügt auch, dann rutscht er allein. Danach wird die Silbe gesucht („Wo steht MA?“). Silben: MA, MO, AM, OM, LA, LO, LI, SA, SO, IM.
+Antippen genügt auch, dann rutscht er allein. Danach wird die Silbe gesucht („Wo steht MA?“). Silben: MA, MO, AM, OM, LA, LO, LI, SA, SO, IM, danach NA, RO, FA, FE, EN.
 Jede Runde bringt zuerst die Silben, die noch am wenigsten geübt sind.
 
 Die **Fasstrommel**: Wörter in Silben trommeln, bei jedem Schlag hüpft der Pinguin einen Stein weiter. Erst gemeinsam, dann allein
@@ -19,16 +19,17 @@ Unter dem Bild stehen die Silben in Blau und Rot (BA NA NE).
 
 Die **Flaschenpost** (Flasche im Meer) ist das erste Lesespiel: Im Brief liegen Silben, das Kind schiebt sie zusammen (LI + MO) und hört sie dabei.
 Danach wird das Wort einmal ganz gesprochen, und das Kind sucht das passende Bild unter ähnlichen Wörtern. In der zweiten Hälfte der Runde liest es dieselben Wörter allein.
-Wörter: MAMA, LAMA, OMA, LIMO, SOFA, LILA, später LOLLI, LASSO, SALAMI, SALAT und zuletzt BANANE, MELONE, ANANAS, AMEISE.
+Wörter: MAMA, LAMA, OMA, LIMO, SOFA, LILA, dann LOLLI, LASSO, SALAMI, SALAT, dann PAPA, OPA, NASE, ENTE, TASSE, PIRAT, TOMATE
+und zuletzt BANANE, MELONE, ANANAS, AMEISE, PIZZA. Eine neue Stufe öffnet sich, wenn aus der vorigen alles einmal gelesen ist.
 
-**Schreiben im Sand** (Spirale mit Stock): Buchstaben I, L, O, S, A, M mit Finger oder Stift schreiben. Der Krebs läuft den Weg vor, dann drei Stufen:
+**Schreiben im Sand** (Spirale mit Stock): Buchstaben I, L, O, S, A, M, T, F, E, P, N, R mit Finger oder Stift schreiben. Der Krebs läuft den Weg vor, dann drei Stufen:
 Rinne mit Pfeilen, nur Punkte, frei zwischen zwei Linien. Verlässt der Finger den Weg, bleibt die Spur stehen und eine Muschel zeigt, wo es weitergeht.
 Ein aufgelegter Handballen stört nicht. Eine Welle wischt den Sand für den nächsten Buchstaben frei.
 
 Das **Schiff** ist die Belohnung: Jede geschaffte Runde bringt eines von zwölf Bauteilen. Das Kind zieht es an den leuchtenden Platz.
 Das Schiff am Strand wächst mit, und wenn alles angebaut ist, läuft es aus.
 
-Das **Sammelalbum** (Buch am Strand): Jedes gelöste Wort klebt als Bild auf der Seite seines Anlauts, 48 Bilder insgesamt.
+Das **Sammelalbum** (Buch am Strand): Jedes gelöste Wort klebt als Bild auf der Seite seines Anlauts, 78 Bilder insgesamt.
 Antippen spricht Laut und Wort, noch fehlende Bilder sind graue Schatten.
 
 Der Lernstand liegt lokal in `user://stand.json`.

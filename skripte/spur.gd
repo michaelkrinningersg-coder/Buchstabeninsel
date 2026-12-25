@@ -4,9 +4,9 @@ extends Node2D
 ## Ursprung ist die Mitte des Buchstabens.
 ##
 ## Striche: Punkte in einem Kasten von 0..1. "l" = Strecken, "c" = Bezierkurven (Startpunkt, dann je drei Punkte),
-## "o" = Bogen (Mitte, Halbachsen, Startwinkel, Winkel in Grad; negativ = gegen den Uhrzeigersinn).
+## "p" = Pfad wie in SVG aus M, L und C, "o" = Bogen (Mitte, Halbachsen, Startwinkel, Winkel in Grad; negativ = gegen den Uhrzeigersinn).
 
-const BREIT := {"I": 0.3, "L": 0.62, "A": 0.86, "O": 0.92, "S": 0.68, "M": 0.98}
+const BREIT := {"I": 0.3, "L": 0.62, "A": 0.86, "O": 0.92, "S": 0.68, "M": 0.98, "E": 0.62, "N": 0.82, "T": 0.82, "R": 0.68, "F": 0.60, "P": 0.64}
 const STRICHE := {
 	"I": [["l", Vector2(0.5, 0), Vector2(0.5, 1)]],
 	"L": [["l", Vector2(0.12, 0), Vector2(0.12, 1), Vector2(0.95, 1)]],
@@ -15,6 +15,13 @@ const STRICHE := {
 	"O": [["o", Vector2(0.5, 0.5), Vector2(0.5, 0.5), -90.0, -360.0]],
 	"S": [["c", Vector2(0.95, 0.15), Vector2(0.78, -0.05), Vector2(0.06, -0.09), Vector2(0.05, 0.25),
 			Vector2(0.04, 0.55), Vector2(0.97, 0.43), Vector2(0.97, 0.74), Vector2(0.97, 1.08), Vector2(0.2, 1.06), Vector2(0.03, 0.85)]],
+	"E": [["l", Vector2(0.08, 0), Vector2(0.08, 1)], ["l", Vector2(0.08, 0), Vector2(0.95, 0)], ["l", Vector2(0.08, 0.49), Vector2(0.84, 0.49)],
+			["l", Vector2(0.08, 1), Vector2(0.95, 1)]],
+	"F": [["l", Vector2(0.08, 0), Vector2(0.08, 1)], ["l", Vector2(0.08, 0), Vector2(0.95, 0)], ["l", Vector2(0.08, 0.49), Vector2(0.84, 0.49)]],
+	"T": [["l", Vector2(0.5, 0), Vector2(0.5, 1)], ["l", Vector2(0.03, 0), Vector2(0.97, 0)]],
+	"N": [["l", Vector2(0.06, 0), Vector2(0.06, 1)], ["l", Vector2(0.06, 0), Vector2(0.94, 1), Vector2(0.94, 0)]],
+	"P": [["l", Vector2(0.08, 0), Vector2(0.08, 1)], ["p", "M .08 0 L .48 0 C .80 0 .97 .10 .97 .27 C .97 .44 .80 .54 .48 .54 L .08 .54"]],
+	"R": [["l", Vector2(0.08, 0), Vector2(0.08, 1)], ["p", "M .08 0 L .48 0 C .78 0 .93 .10 .93 .26 C .93 .42 .78 .52 .48 .52 L .30 .52 L .97 1"]],
 }
 const RINNE := 92.0
 const SAND_DUNKEL := Color(0.66, 0.49, 0.31)
@@ -54,6 +61,8 @@ static func neu(z: String, stufe_: int, hoehe_: float) -> Spur:
 				for k in range(1, teil.size() - 3, 3):
 					for i in range(0 if k == 1 else 1, 41):
 						roh.append((_bezier(teil[k], teil[k + 1], teil[k + 2], teil[k + 3], i / 40.0) - Vector2(0.5, 0.5)) * kasten)
+			"p":
+				roh = _pfad(teil[1], kasten)
 			"o":
 				for i in 121:
 					var w := deg_to_rad(teil[3] + teil[4] * i / 120.0)
@@ -62,6 +71,31 @@ static func neu(z: String, stufe_: int, hoehe_: float) -> Spur:
 		s.laengen.append((s.wege[-1].size() - 1) * s._schritt)
 		s.stand.append(0.0)
 	return s
+
+
+static func _pfad(text: String, kasten: Vector2) -> PackedVector2Array:
+	var aus := PackedVector2Array()
+	var w := text.split(" ", false)
+	var art := "M"
+	var p: Array[Vector2] = []
+	var ort := Vector2.ZERO
+	var i := 0
+	while i < w.size():
+		if w[i] in ["M", "L", "C"]:
+			art = w[i]
+			i += 1
+		p.append(Vector2(w[i].to_float(), w[i + 1].to_float()))
+		i += 2
+		if art == "C" and p.size() < 3:
+			continue
+		if art == "C":
+			for k in range(1, 41):
+				aus.append((_bezier(ort, p[0], p[1], p[2], k / 40.0) - Vector2(0.5, 0.5)) * kasten)
+		else:
+			aus.append((p[0] - Vector2(0.5, 0.5)) * kasten)
+		ort = p[-1]
+		p.clear()
+	return aus
 
 
 static func gekoernt(staerke: float) -> ShaderMaterial:

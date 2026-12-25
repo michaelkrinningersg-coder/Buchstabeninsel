@@ -7,12 +7,13 @@ var ordner := "user://"
 
 func _ready() -> void:
 	var s = get_parent()
+	Stand.daten.schiff = {"teile": 12, "gebaut": 12}      # sonst geht es am Rundenende in die Werft
 	Stand.daten.woerter = {}
-	for w in s.LEICHT:
+	for w in s.STUFEN[0]:
 		Stand.eintrag("woerter", w).allein = 1
 	await get_tree().process_frame
 	await get_tree().process_frame
-	s._folge = [["mama", true], ["ananas", true], ["salat", true], ["melone", false], ["mama", false], ["banane", false]]
+	s._folge = [["papa", true], ["tomate", true], ["tasse", true], ["pizza", false], ["opa", false], ["pirat", false]]
 	for a in s.AUFGABEN:
 		await _warte(s, "flasche", a)
 		await get_tree().create_timer(0.7).timeout

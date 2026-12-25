@@ -9,7 +9,11 @@ func _ready() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	s._folge = [["limo", true], ["salami", true], ["mama", true], ["limo", false], ["mama", false], ["salami", false]]
-	for a in [0, 1, 3]:
+	var kurz := "--kurz" in OS.get_cmdline_user_args()
+	if kurz:
+		s._folge[0] = ["papa", true]
+		s._naechste()
+	for a in ([0] if kurz else [0, 1, 3]):
 		while s.phase != "flasche" or s.aufgabe != a:
 			await get_tree().process_frame
 		await get_tree().create_timer(0.9).timeout
@@ -53,7 +57,7 @@ func _ready() -> void:
 			Sprecher.still()
 			s.aufgabe = 3
 			s._naechste()
-	while s.phase == "geloest" and s.aufgabe == 3:
+	while s.phase == "geloest" and s.aufgabe == (0 if kurz else 3):
 		await get_tree().process_frame
 	get_tree().quit()
 

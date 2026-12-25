@@ -16,7 +16,10 @@ W = {"affe": "a f|+ə", "ente": "ɛ n|t ə", "igel": "iː|ɡ ə l", "loewe": "l 
      "lama": "l aː|m a", "leiter": "l a ɪ|t ɐ", "lampe": "l a m|p ə", "insel": "ɪ n|z ə l", "seife": "z a ɪ|f ə", "sofa": "z oː|f a", "salat": "z a|l aː t",
      "saege": "z ɛː|ɡ ə", "iglu": "iː ɡ|l u", "imker": "ɪ m|k ɐ", "libelle": "l i|b ɛ l|+ə", "maus": "m a ʊ s", "hund": "h ʊ n t", "kuh": "k uː", "fisch": "f ɪ ʃ",
      "mond": "m oː n t", "baum": "b a ʊ m", "boot": "b oː t", "krebs": "k r eː p s", "oma": "oː|m a", "limo": "l iː|m o", "lila": "l iː|l a",
-     "lolli": "l ɔ l|+i", "lasso": "l a s|+o", "salami": "z a|l aː|m i"}
+     "lolli": "l ɔ l|+i", "lasso": "l a s|+o", "salami": "z a|l aː|m i",
+     "nase": "n aː|z ə", "papa": "p a|p a", "opa": "oː|p a", "tasse": "t a s|+ə", "pirat": "p i|r aː t", "pizza": "p ɪ t|s a", "tomate": "t o|m aː|t ə",
+     "roboter": "r o|b ɔ|t ɐ",      # geprueft und zu undeutlich: palme esel tiger feder fahrrad nashorn nadel rucksack elefant rakete telefon erdbeere papagei
+     **dict.fromkeys(("nest", "nuss", "tisch", "ring", "frosch", "fuchs", "pilz"), "a")}
 # Wo die Ausrichtung danebenliegt: Grenze von Hand, oder gleich die gepruefte Silbe von der Rutsche nehmen
 GRENZE = {"salami": {2: .445}}
 AUS_SILBE = {"limo": ["li", "mo"], "lila": ["li", "la"]}

@@ -11,7 +11,7 @@ func _ready() -> void:
 	Stand.daten.schiff = {"teile": 12, "gebaut": 12}
 	await get_tree().create_timer(1.2).timeout
 	await bild("s0_wahl")
-	for z in (["M"] if "--kurz" in OS.get_cmdline_user_args() else ["M", "S", "A", "O", "L", "I"]):
+	for z in (["M"] if "--kurz" in OS.get_cmdline_user_args() else ["M", "E", "N", "T", "R", "F", "P"]):
 		while s.phase != "wahl":
 			await get_tree().process_frame
 		await get_tree().create_timer(0.7).timeout
@@ -35,7 +35,7 @@ func _ready() -> void:
 			if z == "M" and a == 0:
 				await bild("s1_dran")
 			var reihe := range(s.spur.wege.size())
-			if s.stufe == 3 and z in ["M", "A"]:
+			if s.stufe == 3 and z in ["M", "A", "E", "R", "P"]:
 				reihe.reverse()
 			for i in reihe:
 				await _strich(s, i, fehler and i == 0, "s2_%s_%d_%d" % [z, a, i])

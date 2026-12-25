@@ -11,7 +11,14 @@ const LAUTE := [
 	["L", "loewe", "Löwe", "Zungenspitze hinter die oberen Zähne und klingen lassen, etwa zwei Sekunden.", "„el“ oder „le“ sagen"],
 	["I", "igel", "Igel", "Lippen breit, den Ton gleichmäßig halten, etwa zwei Sekunden.", "leiser werden"],
 	["S", "sonne", "Sonne", "Summen wie eine Biene, etwa zwei Sekunden.", "„es“ sagen"],
+	["E", "esel", "Esel", "Lippen breit, den Ton gleichmäßig halten, etwa zwei Sekunden.", "zum I werden"],
+	["N", "nase", "Nase", "Zungenspitze oben hinter die Zähne und summen, etwa zwei Sekunden.", "„en“ oder „ne“ sagen"],
+	["T", "tomate", "Tomate", "Ganz kurz und ohne Stimme, nur ein kleiner Luftstoß der Zunge.", "„te“ sagen"],
+	["R", "rakete", "Rakete", "Den Laut hinten im Hals reiben oder rollen, etwa eine Sekunde.", "„er“ sagen"],
+	["F", "fisch", "Fisch", "Zähne auf die Unterlippe und pusten, etwa zwei Sekunden.", "„ef“ sagen"],
+	["P", "pinguin", "Pinguin", "Ganz kurz und ohne Stimme, die Lippen platzen auf.", "„pe“ sagen"],
 ]
+const KURZ := ["T", "P"]                      # Verschlusslaute: nur ein kurzer Luftstoss
 const BRAUN := Color(0.32, 0.18, 0.08)
 
 var phase := "bereit"                        # bereit, aufnahme, pruefen, ende
@@ -82,14 +89,14 @@ func _buehne() -> void:
 	add_child(k)
 	_schrift("Laute einsprechen", 54, Rect2(300, 78, 1320, 80))
 	for i in LAUTE.size():
-		var b := Klotz.neu(LAUTE[i][0], 124.0)
-		b.position = Vector2(960 + (i - (LAUTE.size() - 1) * 0.5) * 186.0, 306)
+		var b := Klotz.neu(LAUTE[i][0], 94.0)
+		b.position = Vector2(960 + (i - (LAUTE.size() - 1) * 0.5) * 111.0, 288)
 		add_child(b)
 		kloetze.append(b)
 		var s := Sprite2D.new()
 		s.texture = load("res://bilder/knopf_haken.png")
-		s.scale = Vector2.ONE * 58.0 / s.texture.get_width()
-		s.position = b.position + Vector2(56, -112)
+		s.scale = Vector2.ONE * 46.0 / s.texture.get_width()
+		s.position = b.position + Vector2(40, -88)
 		add_child(s)
 		haken.append(s)
 	_titel = _schrift("", 56, Rect2(330, 352, 900, 80), HORIZONTAL_ALIGNMENT_LEFT)
@@ -213,7 +220,7 @@ func _process(delta: float) -> void:
 func _stoppen() -> void:
 	_mikro.stop()
 	mikrofon.modulate = Color.WHITE
-	var e := verarbeiten(proben, int(AudioServer.get_mix_rate()))
+	var e := verarbeiten(proben, int(AudioServer.get_mix_rate()), LAUTE[nr][0] in KURZ)
 	if e.strom == null:
 		phase = "bereit"
 	else:
@@ -226,7 +233,8 @@ func _stoppen() -> void:
 
 
 ## Stille vorn und hinten abschneiden, Brummen entfernen, Lautstaerke angleichen, weich ein- und ausblenden.
-static func verarbeiten(roh: PackedFloat32Array, rate: int) -> Dictionary:
+## Bei kurzen Lauten (T, P) zaehlt das lauteste Stueck, sonst das laengste.
+static func verarbeiten(roh: PackedFloat32Array, rate: int, kurz := false) -> Dictionary:
 	var laut := 0.0
 	for x in roh:
 		laut = maxf(laut, absf(x))
@@ -260,6 +268,7 @@ static func verarbeiten(roh: PackedFloat32Array, rate: int) -> Dictionary:
 	var a := 0
 	var b := 0
 	var i := 0
+	var bester := -200.0
 	while i < db.size():
 		if db[i] < schwelle:
 			i += 1
@@ -270,22 +279,27 @@ static func verarbeiten(roh: PackedFloat32Array, rate: int) -> Dictionary:
 			if db[j] >= schwelle:
 				letzter = j
 			j += 1
-		if letzter - i > b - a:
+		var wert := float(letzter - i)
+		if kurz:
+			# der Tipp auf den Knopf am Anfang zaehlt nicht
+			wert = db.slice(i, letzter + 1).max() if i > 35 else -150.0
+		if wert > bester:
+			bester = wert
 			a = i
 			b = letzter
 		i = letzter + 1
-	if b - a < 12:
+	if b - a < (1 if kurz else 12):
 		return {"strom": null, "text": "Das war sehr kurz. Den Laut etwas länger halten."}
 	var von := maxi((a - 3) * f, 0)
-	var bis := mini(mini((b + 6) * f, y.size()), von + int(rate * 2.2))
+	var bis := mini(mini((b + 6) * f, y.size()), von + int(rate * (0.3 if kurz else 2.2)))
 	var st := y.slice(von, bis)
 	var summe := 0.0
 	var hoch := 0.0
 	for x in st:
 		summe += x * x
 		hoch = maxf(hoch, absf(x))
-	var g := minf(0.13 / sqrt(summe / st.size()), 0.95 / hoch)
-	var ein := mini(rate / 60, st.size() / 4)
+	var g := minf(0.13 / sqrt(summe / st.size()), (0.6 if kurz else 0.95) / hoch)
+	var ein := mini(rate / (300 if kurz else 60), st.size() / 4)
 	var aus := mini(rate / 10, st.size() / 3)
 	var bytes := PackedByteArray()
 	bytes.resize(st.size() * 2)
@@ -366,7 +380,7 @@ func tippen(p: Vector2) -> void:
 	if phase == "aufnahme":
 		return
 	for i in LAUTE.size():
-		if Rect2(kloetze[i].position - Vector2(76, 150), Vector2(152, 166)).has_point(p):
+		if Rect2(kloetze[i].position - Vector2(55, 120), Vector2(110, 134)).has_point(p):
 			_waehle(i)
 			_anhoeren()
 			return

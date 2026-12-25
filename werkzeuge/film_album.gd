@@ -22,7 +22,7 @@ func _ready() -> void:
 	await get_tree().create_timer(3.0).timeout
 	for w in ["loewe", "limo", "lokomotive"]:
 		await _tipp(s, w)
-	s.tippen(s.reiter[6].position - Vector2(0, 40))
+	s.tippen(s.reiter[-1].position - Vector2(0, 40))
 	await get_tree().create_timer(1.6).timeout
 	await _tipp(s, "katze")
 	await get_tree().create_timer(0.6).timeout

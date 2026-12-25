@@ -4,13 +4,15 @@ Aus „Zusammen heisst das: Ma! Ja, Ma.“ wird die Silbe ausgeschnitten und mit
 Uebergang zwischen den Lauten erhalten; zwei einzeln gesprochene Laute klingen aneinandergehaengt nicht wie eine Silbe.
   silbe_ma   normal          langsam_ma  „mmmaaa“          zug_ma  kurzes m, langes a (setzt beim Zusammenstossen ein)
   halt_m     „mmm“ in Schleife, solange gerutscht wird     z_ma    „Zusammen heisst das: Ma!“
-Aufruf: python3 silben_bauen.py <aufnahmen> <repo>
+Aufruf: python3 silben_bauen.py <aufnahmen> <repo> [nur-silben]      (halt_ und laut_ fuer E, N, R, F: laute_gruppe2.py)
 """
 import subprocess, sys, numpy as np, parselmouth, soundfile as sf
 from parselmouth.praat import call
 AUF, REPO = sys.argv[1], sys.argv[2]
 HELL, F0 = 1.14, 226.0
 # schnitt.txt: silbe=Datei,Anfang,Grenze zwischen den Lauten,Ende,Satzende[,Datei des Satzes], in s
+# Statt einer Satzdatei auch „z:Datei:Ende“ und „f:Datei:Ende“: Satzanfang aus einer anderen Aufnahme, danach diese Silbe
+# (fuer Silben, die nur mitten in einem Wort deutlich klingen, z. B. RO aus „mein Roboter“).
 SCHNITT = {k: v for k, v in (z.split("=") for z in open(f"{AUF}/schnitt.txt").read().split())}
 
 
@@ -67,10 +69,18 @@ def melodie(u): return F0 if u <= 1 else F0*(1+.09*np.sin(np.pi*min((u-1)/.6, 1)
 
 for silbe, werte in SCHNITT.items():
     datei, a, g, b, satz, *extra = werte.split(","); a, g, b, satz = map(float, (a, g, b, satz)); y, sr = sf.read(f"{AUF}/{datei}.wav"); s = y[int(a*sr):int(b*sr)]
-    ablegen(s, sr, "silbe_"+silbe); ganz = sf.read(f"{AUF}/{extra[0]}.wav")[0] if extra else y; ablegen(ganz[:int(satz*sr)], sr, "z_"+silbe)
+    normal = s if b-a > .26 else dehnen(ausgleichen(s, sr, .3), sr, g-a, max(g-a, .08), .30, melodie)[0]
+    ablegen(normal, sr, "silbe_"+silbe)
+    laut = lambda q: q/np.sqrt(np.mean(q[np.abs(q) > np.abs(q).max()*.1]**2))*.12
+    for x in extra:
+        if ":" not in x: ablegen(sf.read(f"{AUF}/{x}.wav")[0][:int(satz*sr)], sr, "z_"+silbe); continue
+        art, d, bis = x.split(":"); vorn = laut(sf.read(f"{AUF}/{d}.wav")[0][:int(float(bis)*sr)]); r = int(.02*sr); vorn[-r:] *= np.linspace(1, 0, r)
+        n = laut(normal); r = int(.006*sr); n[:r] *= np.linspace(0, 1, r); ablegen(np.concatenate([vorn, np.zeros(int((.24 if art == "z" else .05)*sr)), n]), sr, f"{art}_{silbe}")
+    if not extra: ablegen(y[:int(satz*sr)], sr, "z_"+silbe)
     l, gl = dehnen(ausgleichen(s, sr), sr, g-a, .85*HELL, .95*HELL, melodie); ablegen(l, sr, "langsam_"+silbe, ausklang=.2)
     z, gz = dehnen(ausgleichen(s, sr), sr, g-a, .12*HELL, 1.0*HELL, melodie); ablegen(z, sr, "zug_"+silbe, ausklang=.22)
     print(silbe, "langsam", round(len(l)/sr/HELL, 2), "Grenze", round(gl/sr/HELL if gl > 9 else gl/HELL, 2), "zug", round(len(z)/sr/HELL, 2))
+if len(sys.argv) > 3: sys.exit()
 for name, (datei, a, b) in dict(a=("../sprache/l_a_4", 1.70, 2.33), o=("../abc/z3_5", 3.04, 3.30), m=("../abc/z3_5", 1.12, 1.52),
                                    l=("../neu/f_lo_21", 1.612, 1.646), i=("../neu/z_li_21", 2.07, 2.20), s=("../neu/z_so_33", 1.385, 1.48)).items():
     y, sr = sf.read(f"{AUF}/{datei}.wav")

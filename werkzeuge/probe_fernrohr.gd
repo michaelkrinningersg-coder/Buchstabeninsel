@@ -7,6 +7,7 @@ var ordner := "user://"
 
 func _ready() -> void:
 	var s = get_parent()
+	Stand.daten.schiff = {"teile": 12, "gebaut": 12}      # sonst geht es am Rundenende in die Werft
 	var buchstabe := 0
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--buchstabe="):

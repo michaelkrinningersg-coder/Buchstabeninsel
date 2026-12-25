@@ -4,8 +4,9 @@ extends Node2D
 ## Hilfe beim Finden: 1. die angetippte Silbe rutscht hoerbar zusammen, 2. sie verblasst, 3. gemeinsam loesen.
 
 const WORT := {"MA": "mama", "MO": "motorrad", "AM": "ampel", "OM": "omnibus", "LA": "lama", "LO": "lokomotive",
-	"LI": "libelle", "SA": "salat", "SO": "sofa", "IM": "imker"}
-const MUND := {"M": 0.0, "L": 0.3, "S": 0.12, "I": 0.4, "A": 0.85, "O": 0.7}
+	"LI": "libelle", "SA": "salat", "SO": "sofa", "IM": "imker",
+	"NA": "nase", "RO": "roboter", "FA": "fahrrad", "FE": "feder", "EN": "ente"}
+const MUND := {"M": 0.0, "L": 0.3, "S": 0.12, "I": 0.4, "A": 0.85, "O": 0.7, "E": 0.5, "N": 0.2, "R": 0.45, "F": 0.1}
 const AUFGABEN := 6
 const ORT := Vector2(310, 205)              # linke obere Ecke der Rutsche
 const KANTE := 112.0
@@ -250,7 +251,11 @@ func _laut(z: String) -> String:
 
 
 func _halteton(z: String) -> AudioStream:
-	var strom: AudioStreamOggVorbis = load("res://toene/sprache/halt_%s.ogg" % z.to_lower())
+	# EN beginnt mit kurzem e wie in Ente, das gehaltene E klingt sonst wie in Esel
+	var datei := "res://toene/sprache/halt_%s.ogg" % silbe.to_lower()
+	if not ResourceLoader.exists(datei):
+		datei = "res://toene/sprache/halt_%s.ogg" % z.to_lower()
+	var strom: AudioStreamOggVorbis = load(datei)
 	strom.loop = true
 	return strom
 

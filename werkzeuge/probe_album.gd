@@ -18,8 +18,8 @@ func _ready() -> void:
 	await get_tree().create_timer(0.55).timeout
 	await bild("b0_anfang")
 	await get_tree().create_timer(2.0).timeout
-	for i in 7:
-		var ziel: int = (s.SEITEN.find("M") + i) % 7
+	for i in s.SEITEN.size():
+		var ziel: int = (s.SEITEN.find("M") + i) % s.SEITEN.size()
 		if ziel != s.seite:
 			s.tippen(s.reiter[ziel].position - Vector2(0, 40))
 			await get_tree().create_timer(0.16).timeout

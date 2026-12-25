@@ -10,13 +10,21 @@ const ZIELE := {
 	"L": ["loewe", "lampe", "leiter", "lama"],
 	"I": ["igel", "insel", "iglu", "imker"],
 	"S": ["sonne", "saege", "seife", "salat", "sofa"],
+	"E": ["esel", "elefant", "ente", "erdbeere"],
+	"N": ["nase", "nest", "nuss", "nashorn", "nadel"],
+	"T": ["tomate", "tiger", "tasse", "telefon", "tisch"],
+	"R": ["rakete", "roboter", "ring", "regenbogen", "rucksack"],
+	"F": ["fisch", "frosch", "fuchs", "feder", "fahrrad"],
+	"P": ["pinguin", "papagei", "pilz", "palme", "pizza"],
 }
-const ANDERE := ["kuh", "ente", "fisch", "hund", "baum", "boot", "krebs", "katze", "banane", "schmetterling"]
-const NICHT := {"S": ["schmetterling"]}         # faengt mit S an, klingt aber „sch“
+const ANDERE := ["kuh", "hund", "baum", "boot", "krebs", "katze", "banane", "schmetterling"]
+## Nicht als falsches Bild zeigen, weil ein Kind sie anders nennen koennte: Nest als Ei, Rucksack als Tasche, Fahrrad als Rad,
+## Imker als Mann, Ente als Tier, Telefon als Handy. Schmetterling faengt mit S an, klingt aber „sch“.
+const NICHT := {"S": ["schmetterling"], "E": ["nest"], "T": ["rucksack", "ente"], "R": ["fahrrad"], "M": ["imker"], "P": ["frosch"]}
 const AUFGABEN := 6
 const PLAETZE := [Vector2(520, 742), Vector2(955, 742), Vector2(1390, 742)]
-const WAHL_ORT := Vector2(955, 806)
-const WAHL_ABSTAND := Vector2(330, 262)
+const WAHL_ORT := Vector2(960, 800)
+const WAHL_ABSTAND := Vector2(222, 236)
 const LOB := ["p_genau", "p_super", "p_toll"]
 
 var drache: Drache
@@ -96,8 +104,8 @@ func _buehne() -> void:
 		linsen.append(l)
 	for i in ZIELE.size():
 		var l := Linse.new()
-		l.groesse = 0.62
-		l.position = WAHL_ORT + WAHL_ABSTAND * Vector2(i % 3 - 1, (i / 3) - 0.5)
+		l.groesse = 0.52
+		l.position = WAHL_ORT + WAHL_ABSTAND * Vector2(i % 6 - 2.5, (i / 6) - 0.5)
 		add_child(l)
 		wahl.append(l)
 	for i in AUFGABEN:
@@ -140,7 +148,7 @@ func _wahl(erstes_mal: bool) -> void:
 		wahl[i].zeige_buchstabe(z[i])
 		wahl[i].auf()
 		wahl[i].strahlen(Stand.laut(z[i]).runden > 0)
-		await get_tree().create_timer(0.09).timeout
+		await get_tree().create_timer(0.05).timeout
 	if phase == "wahl":
 		await Sprecher.sage((["p_start", 0.25] if erstes_mal else []) + ["p_waehle"])
 

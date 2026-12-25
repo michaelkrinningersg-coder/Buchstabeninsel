@@ -44,7 +44,7 @@ Konzept mit allen Entscheidungen: https://claude.ai/artifact/CpZmPU1AH664VoGHJux
 - Einen Buchstaben ergänzen: Wörter in `fernrohr.gd` (`ZIELE`, unklare in `NICHT`), Silben in `rutsche.gd` (`WORT`), dazu `laut_`, `halt_`,
   `silbe_`, `langsam_`, `zug_`, `z_`, `f_` aus `silben_bauen.py`. „Schmetterling“ ist kein S-Wort, er klingt „sch“.
 - Wörter und Silbentrennung stehen nur in `wortschatz.gd` (auch die Album-Seiten). Neues Wort: Bild `w_`, Ton `wort_`, `takt_` je Silbe, Eintrag dort.
-- Gelöstes Wort -> `Stand.sammeln(wort)` (Album). Rundenende -> `Stand.teil_verdienen()`, dann zur Werft und über `Stand.weiter` zurueck ins Spiel.
+- Gelöstes Wort -> `Stand.sammeln(wort)` (Album). Rundenende -> `Stand.teil_verdienen()`, dann zur Werft und über `Stand.weiter` zurück ins Spiel.
 - Schiff: `werkzeuge/schiff_teile.py` zerlegt das fertige Bild in zwölf Teile, `schiff.gdshader` blendet sie über eine Karte ein.
   Werft, Strand und Auslaufen nutzen dieselbe Klasse `Schiff`.
 - Flaschenpost: Nach dem Zusammenschieben wird das ganze Wort einmal gesprochen (Wunsch 25.12.). Beim Alleinlesen erst nach einem Fehler oder am Ende.
@@ -54,7 +54,11 @@ Konzept mit allen Entscheidungen: https://claude.ai/artifact/CpZmPU1AH664VoGHJux
 - Einfarbige gezeichnete Flächen (Rinne, Welle) bekommen `korn.gdshader`, sonst fallen sie aus dem Aquarellstil.
 - Wörter mit noch unbekannten Buchstaben erst nach den leichten (`LANG` in `lesen.gd`).
 - Silbenfarben überall gleich: `Boegen.FARBEN` (blau, rot).
+- Zweite Gruppe E, N, T, R, F, P: Laute aus `laute_gruppe2.py`, Silben aus `silben_schnitt_gruppe2.txt`. T und P werden nicht gerutscht (nicht haltbar).
+  Das R am Wortanfang spricht die KI-Stimme zu schwach, deutlich ist es nur mitten im Satz („mein Roboter“). RA gibt es deshalb nicht.
+- Ausgeschnittene Wörter mit `wort_saeubern.py` von Resten des Trägersatzes befreien. Undeutliche Wörter anders schreiben („Pallme“) oder in einen
+  natürlichen Satz setzen. Silben nacheinander mit Whisper gegenhören; was nicht verstanden wird, kommt nicht in Trommel oder Flaschenpost.
 - Freigegeben: Fernrohr (24.12.), ABC-Lied gesungen (24.12.), Silbenrutsche, Buchstaben L, I, S, Trommel mit Silben, Schiff,
-  Sammelalbum und Flaschenpost (alle 25.12.).
-- Gezeigt, Freigabe offen: größere Albumbilder, Hilfe und neue Wörter in der Flaschenpost, Schreiben im Sand, Aufnahmeseite.
-- Danach gewünscht: zweite Buchstabengruppe (E, N, T, R, F, P), Rechnen mit der Schatztruhe.
+  Sammelalbum (große Bilder), Flaschenpost (mit gesprochenem Wort), Schreiben im Sand, Aufnahmeseite (alle 25.12.).
+- Gezeigt, Freigabe offen: Buchstaben E, N, T, R, F, P in allen Spielen.
+- Danach gewünscht: Rechnen mit der Schatztruhe.

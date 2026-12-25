@@ -2,15 +2,23 @@ extends Node2D
 ## Flaschenpost: Im Brief steht ein Wort aus Silben. Erst schiebt das Kind die Silben zusammen und hoert sie,
 ## dann wird das ganze Wort einmal gesprochen. Spaeter liest es dasselbe Wort allein. Danach sucht es das passende Bild.
 
-const LEICHT := ["mama", "lama", "oma", "limo", "sofa", "lila"]
-const SCHWER := ["lolli", "lasso", "salami", "salat"]
-const LANG := ["banane", "melone", "ananas", "ameise"]         # mit Buchstaben, die erst spaeter drankommen
+## Die naechste Stufe kommt dazu, wenn aus der vorigen alles einmal gelesen ist. Die letzte enthaelt auch noch unbekannte Buchstaben.
+const STUFEN := [
+	["mama", "lama", "oma", "limo", "sofa", "lila"],
+	["lolli", "lasso", "salami", "salat"],
+	["papa", "opa", "nase", "ente", "tasse"],
+	["pirat", "tomate"],
+	["banane", "melone", "ananas", "ameise", "pizza"],
+]
 ## Bilder, die aehnlich klingen oder anfangen: nur wer liest, findet das richtige.
 const AEHNLICH := {
 	"mama": ["lama", "maus", "melone"], "lama": ["mama", "lampe", "salami"], "oma": ["mama", "ofen", "omnibus"],
 	"limo": ["lila", "libelle", "leiter"], "sofa": ["sonne", "seife", "salat"], "lila": ["limo", "libelle", "lama"],
 	"lolli": ["lokomotive", "limo", "lila"], "lasso": ["lama", "lampe", "sofa"], "salami": ["salat", "sofa", "lama"],
 	"salat": ["salami", "sofa", "seife"], "banane": ["ananas", "baum", "boot"], "melone": ["mama", "motorrad", "muschel"],
+	"papa": ["palme", "pizza", "papagei"], "opa": ["oma", "papa", "ofen"], "nase": ["nashorn", "nadel", "nest"], "ente": ["esel", "elefant", "ameise"],
+	"tasse": ["tisch", "tomate", "tiger"], "pirat": ["pizza", "pilz", "pinguin"], "tomate": ["telefon", "tiger", "tasse"],
+	"pizza": ["pirat", "pilz", "papa"],
 	"ananas": ["banane", "ameise", "affe"], "ameise": ["ananas", "apfel", "mama"],
 }
 const AUFGABEN := 6
@@ -113,12 +121,12 @@ func _neue_runde(erstes_mal: bool) -> void:
 	aufgabe = 0
 	for m in muscheln:
 		m.modulate = Color(1.15, 1.12, 1.08, 0.62)
-	# drei Woerter, die am seltensten dran waren; die schweren erst, wenn alle leichten einmal gelesen sind
-	var alle := LEICHT.duplicate()
-	if LEICHT.all(func(w: String) -> bool: return _gelesen(w) > 0):
-		alle.append_array(SCHWER)
-		if SCHWER.all(func(w: String) -> bool: return _gelesen(w) > 0):
-			alle.append_array(LANG)
+	# drei Woerter, die am seltensten dran waren, aus den schon erreichten Stufen
+	var alle := []
+	for s in STUFEN:
+		alle.append_array(s)
+		if s.any(func(w: String) -> bool: return _gelesen(w) == 0):
+			break
 	alle.shuffle()
 	alle.sort_custom(func(a: String, b: String) -> bool: return _gelesen(a) < _gelesen(b))
 	var drei := alle.slice(0, 3)

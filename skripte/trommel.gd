@@ -6,7 +6,10 @@ extends Node2D
 const WOERTER := ["maus", "hund", "kuh", "fisch", "mond", "baum", "boot", "krebs",
 	"affe", "ente", "igel", "loewe", "katze", "sonne", "apfel", "mama", "muschel", "lama", "lampe", "leiter", "insel", "iglu", "imker",
 	"saege", "seife", "salat", "sofa", "oma", "limo", "lolli", "lasso",
-	"banane", "melone", "ameise", "ananas", "omnibus", "motorrad", "schmetterling", "salami"]
+	"nest", "nuss", "tisch", "ring", "frosch", "fuchs", "pilz",
+	"nase", "papa", "opa", "tasse", "pirat", "pizza",
+	"banane", "melone", "ameise", "ananas", "omnibus", "motorrad", "schmetterling", "salami",
+	"tomate", "roboter"]
 const AUFGABEN := 6
 const START := Vector2(330, 668)
 const STEINE := [Vector2(610, 690), Vector2(850, 676), Vector2(1090, 690), Vector2(1330, 676)]
