@@ -2,7 +2,7 @@ extends Node
 ## Lernstand, nur lokal auf diesem Rechner (user://stand.json).
 
 const DATEI := "user://stand.json"
-var daten := {"laute": {}, "silben": {}, "trommeln": {}, "woerter": {}, "schreiben": {}, "zahlen": {}, "schiff": {"teile": 0, "gebaut": 0},
+var daten := {"laute": {}, "silben": {}, "trommeln": {}, "woerter": {}, "schreiben": {}, "zahlen": {}, "rechnen": {}, "schiff": {"teile": 0, "gebaut": 0},
 	"album": {},                    # Wort -> 1 (neu) oder 2 (im Album schon gesehen)
 	"stimme": "eigen"}              # Buchstabenlaute: "eigen" = eigene Aufnahmen, wo vorhanden; "drache" = immer der Drache
 var weiter := ""                   # Spiel, zu dem es nach der Werft zurueckgeht

@@ -441,7 +441,7 @@ func _zurueck() -> void:
 	phase = "ende"
 	Klang.spiele("plopp", -4.0)
 	await zurueck.federn().finished
-	get_tree().change_scene_to_file("res://szenen/strand.tscn")
+	get_tree().change_scene_to_file("res://szenen/hoehle.tscn")
 
 
 func _unhandled_input(e: InputEvent) -> void:

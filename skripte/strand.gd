@@ -54,12 +54,10 @@ func _ready() -> void:
 		if a.begins_with("--fernrohr"):
 			get_tree().change_scene_to_file.call_deferred("res://szenen/fernrohr.tscn")
 			return
-		for z in ["werft", "auslaufen", "album", "lesen", "schreiben", "aufnahme"]:
+		for z in ["werft", "auslaufen", "album", "lesen", "schreiben", "aufnahme", "schatz", "truhe", "hoehle"]:
 			if a == "--" + z:
 				get_tree().change_scene_to_file.call_deferred("res://szenen/%s.tscn" % z)
 				return
-		if a.begins_with("--schatz"):
-			get_tree().change_scene_to_file.call_deferred("res://szenen/schatz.tscn")
 		if a.begins_with("--trommel"):
 			get_tree().change_scene_to_file.call_deferred("res://szenen/trommel.tscn")
 			return
@@ -359,7 +357,7 @@ func _truhe_auf() -> void:
 	Teilchen.einmal(self, truhe.position - Vector2(0, 118), "muenzen")
 	Teilchen.einmal(self, truhe.position - Vector2(0, 130), "sterne")
 	await get_tree().create_timer(1.1).timeout
-	get_tree().change_scene_to_file("res://szenen/schatz.tscn")
+	get_tree().change_scene_to_file("res://szenen/hoehle.tscn")
 
 
 func _muschel_auf() -> void:
