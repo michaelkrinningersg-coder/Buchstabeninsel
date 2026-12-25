@@ -3,7 +3,7 @@
 Lernspiel für den Touch-Bildschirm: Laute, Buchstaben, Silben, später Schreiben und Rechnen.
 Gebaut mit Godot 4.7.1, läuft als einzelne exe unter Windows, ohne Internet.
 
-**Stand 0.10.0:** Pirateninsel mit fünf Lernspielen, neunzehn Buchstaben, Schiff, Sammelalbum und Aufnahmeseite für eigene Laute. Drache, Roboter und Piratenpinguin regen sich auch von selbst,
+**Stand 0.11.0:** Pirateninsel mit sechs Lernspielen, neunzehn Buchstaben, Schiff, Sammelalbum und Aufnahmeseite für eigene Laute. Drache, Roboter und Piratenpinguin regen sich auch von selbst,
 Truhe, Fass, Muschel, Krebs, Papagei, Schiff, Palmen, Meer und Wasserfall lassen sich antippen.
 
 Das **Fernrohr** am Strand öffnet das erste Lernspiel: Buchstabe wählen (M, A, O, L, I, S und E, N, T, R, F, P), dann das Bild antippen, das mit diesem Laut
@@ -12,6 +12,8 @@ beginnt. Sechs Aufgaben je Runde. Bei Fehlern wird geholfen: Wort noch einmal h�
 Die **Silbenrutsche**: Das Kind zieht den Pinguin mit dem M die Rutsche hinunter, dabei klingt „mmm“, bis er an das A stößt: MA.
 Antippen genügt auch, dann rutscht er allein. Danach wird die Silbe gesucht („Wo steht MA?“). Silben: MA, MO, AM, OM, LA, LO, LI, SA, SO, IM, danach NA, RO, FA, FE, EN.
 Jede Runde bringt zuerst die Silben, die noch am wenigsten geübt sind.
+
+Die **Schatzhöhle** (Truhe am Strand antippen): Auf dem Schild steht eine Zahl bis 10, so viele Münzen kommen auf das Tablett mit zwei Fünferreihen. Danach zählt der Drache mit.
 
 Die **Fasstrommel**: Wörter in Silben trommeln, bei jedem Schlag hüpft der Pinguin einen Stein weiter. Erst gemeinsam, dann allein
 („Wie oft musst du trommeln?“). Stimmt die Zahl nicht, wird das Wort in Silben vorgesprochen, und jede Silbe bekommt ihren Bogen.
@@ -70,6 +72,7 @@ godot --path . -- --probe=/pfad/ordner                       # Selbsttest mit Sc
 godot --path . --write-movie film.avi --fixed-fps 30 -- --film
 godot --path . -- --fernrohr                                 # Fernrohr-Spiel direkt starten
 godot --path . -- --fernrohr --probe-fernrohr=/pfad/ordner   # spielt eine ganze Runde durch
+godot --path . -- --schatz                                   # Schatzhöhle, Selbsttest mit --probe-schatz=/pfad/ordner
 godot --path . -- --trommel                                  # Fasstrommel, Selbsttest mit --probe-trommel=/pfad/ordner
 godot --path . -- --rutsche                                  # Silbenrutsche, Selbsttest mit --probe-rutsche=/pfad/ordner
 godot --path . -- --lesen                                    # Flaschenpost, Selbsttest: godot --path . -- --lesen --probe-lesen=/pfad

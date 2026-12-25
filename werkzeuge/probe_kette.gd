@@ -9,8 +9,8 @@ var ordner := "user://"
 func _ready() -> void:
 	Stand.daten.schiff = {"teile": 0, "gebaut": 0}
 	var n := 0
-	for spiel in ["fernrohr", "rutsche", "trommel", "lesen", "schreiben", "trommel"]:
-		if spiel == "trommel" and n == 5:
+	for spiel in ["fernrohr", "rutsche", "trommel", "lesen", "schreiben", "schatz", "trommel"]:
+		if spiel == "trommel" and n == 6:
 			Stand.daten.schiff = {"teile": 11, "gebaut": 11}
 		get_tree().change_scene_to_file("res://szenen/%s.tscn" % spiel)
 		await _szene(spiel)
@@ -23,7 +23,7 @@ func _ready() -> void:
 			await get_tree().process_frame
 		w.tippen(w.teil.position)
 		w.loslassen()
-		if n == 5:
+		if n == 6:
 			break
 		while w.phase != "frei":
 			await get_tree().process_frame

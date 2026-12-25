@@ -58,6 +58,8 @@ func _ready() -> void:
 			if a == "--" + z:
 				get_tree().change_scene_to_file.call_deferred("res://szenen/%s.tscn" % z)
 				return
+		if a.begins_with("--schatz"):
+			get_tree().change_scene_to_file.call_deferred("res://szenen/schatz.tscn")
 		if a.begins_with("--trommel"):
 			get_tree().change_scene_to_file.call_deferred("res://szenen/trommel.tscn")
 			return
@@ -356,11 +358,8 @@ func _truhe_auf() -> void:
 	_alle_staunen()
 	Teilchen.einmal(self, truhe.position - Vector2(0, 118), "muenzen")
 	Teilchen.einmal(self, truhe.position - Vector2(0, 130), "sterne")
-	await get_tree().create_timer(2.4).timeout
-	Klang.spiele("holz", -2.0, 0.9)
-	truhe.hoehe = 176.0
-	truhe.zeige("truhe_zu")
-	await truhe.federn(0.07).finished
+	await get_tree().create_timer(1.1).timeout
+	get_tree().change_scene_to_file("res://szenen/schatz.tscn")
 
 
 func _muschel_auf() -> void:

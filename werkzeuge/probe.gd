@@ -13,7 +13,6 @@ func _ready() -> void:
 		["02_drache_winkt", Vector2(470, 700), 0.5],
 		["03_roboter_freut_sich", Vector2(1530, 760), 0.35],
 		["04_pinguin_huepft", Vector2(1120, 900), 0.3],
-		["05_truhe", s.truhe.position - Vector2(0, 60), 0.35],
 		["06_affe", s.fass.position - Vector2(0, 60), 0.9],
 		["07_muschel", s.muschel.position - Vector2(0, 40), 0.35],
 		["08_delfin", s.ort(860, 360), 0.62],
@@ -42,7 +41,7 @@ func _ready() -> void:
 			await get_tree().create_timer(0.2).timeout
 	# echte Eingaben: Fingertipp und Mausklick muessen beide ankommen
 	for art in ["finger", "maus"]:
-		var ziel: Ding = s.truhe if art == "finger" else s.muschel
+		var ziel: Ding = s.fass if art == "finger" else s.muschel
 		var p: Vector2 = get_viewport().get_screen_transform() * (ziel.position - Vector2(0, 50))
 		var e: InputEvent = InputEventScreenTouch.new() if art == "finger" else InputEventMouseButton.new()
 		e.position = p
