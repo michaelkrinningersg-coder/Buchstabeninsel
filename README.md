@@ -3,7 +3,7 @@
 Lernspiel für den Touch-Bildschirm: Laute, Buchstaben, Silben, später Schreiben und Rechnen.
 Gebaut mit Godot 4.7.1, läuft als einzelne exe unter Windows, ohne Internet.
 
-**Stand 0.12.0:** Pirateninsel mit sieben Lernspielen, neunzehn Buchstaben, Schiff, Sammelalbum und Aufnahmeseite für eigene Laute. Drache, Roboter und Piratenpinguin regen sich auch von selbst,
+**Stand 0.13.0:** Pirateninsel mit sieben Lernspielen, neunzehn Buchstaben, Schiff, Sammelalbum und Aufnahmeseite für eigene Laute. Drache, Roboter und Piratenpinguin regen sich auch von selbst,
 Truhe, Fass, Muschel, Krebs, Papagei, Schiff, Palmen, Meer und Wasserfall lassen sich antippen.
 
 Das **Fernrohr** am Strand öffnet das erste Lernspiel: Buchstabe wählen (M, A, O, L, I, S und E, N, T, R, F, P), dann das Bild antippen, das mit diesem Laut
@@ -25,7 +25,7 @@ Danach wird das Wort einmal ganz gesprochen, und das Kind sucht das passende Bil
 Wörter: MAMA, LAMA, OMA, LIMO, SOFA, LILA, dann LOLLI, LASSO, SALAMI, SALAT, dann PAPA, OPA, NASE, ENTE, TASSE, PIRAT, TOMATE
 und zuletzt BANANE, MELONE, ANANAS, AMEISE, PIZZA. Eine neue Stufe öffnet sich, wenn aus der vorigen alles einmal gelesen ist.
 
-**Schreiben im Sand** (Spirale mit Stock): Buchstaben I, L, O, S, A, M, T, F, E, P, N, R mit Finger oder Stift schreiben. Der Krebs läuft den Weg vor, dann drei Stufen:
+**Schreiben im Sand** (Spirale mit Stock): alle 19 Buchstaben und die Ziffern 0 bis 9 (drei Klötze rechts antippen) mit Finger oder Stift schreiben. Der Krebs läuft den Weg vor, dann drei Stufen:
 Rinne mit Pfeilen, nur Punkte, frei zwischen zwei Linien. Verlässt der Finger den Weg, bleibt die Spur stehen und eine Muschel zeigt, wo es weitergeht.
 Ein aufgelegter Handballen stört nicht. Eine Welle wischt den Sand für den nächsten Buchstaben frei.
 
@@ -77,7 +77,7 @@ godot --path . -- --schatz                                   # Schatzhöhle, Sel
 godot --path . -- --trommel                                  # Fasstrommel, Selbsttest mit --probe-trommel=/pfad/ordner
 godot --path . -- --rutsche                                  # Silbenrutsche, Selbsttest mit --probe-rutsche=/pfad/ordner
 godot --path . -- --lesen                                    # Flaschenpost, Selbsttest: godot --path . -- --lesen --probe-lesen=/pfad
-godot --path . -- --schreiben                                # Schreiben im Sand, Selbsttest mit --probe-schreiben=/pfad (--kurz: nur M)
+godot --path . -- --schreiben                                # Schreiben im Sand, Selbsttest mit --probe-schreiben=/pfad (--kurz: nur M, --ziffern: alle Ziffern)
 godot --path . -- --aufnahme                                 # Laute einsprechen; Selbsttest siehe werkzeuge/probe_aufnahme.gd
 godot --path . -- --album                                    # Sammelalbum, Selbsttest mit --probe-album=/pfad
 godot --path . -- --werft                                    # Schiff bauen, Selbsttest mit --probe-werft=/pfad

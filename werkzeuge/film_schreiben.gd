@@ -20,12 +20,21 @@ func _ready() -> void:
 	while Sprecher.spricht():
 		await get_tree().process_frame
 	await get_tree().create_timer(0.4).timeout
+	if "--wechsel" in OS.get_cmdline_user_args():
+		s.tippen(s.WECHSEL)
+		await get_tree().create_timer(0.6).timeout
+		while s.phase != "wahl":
+			await get_tree().process_frame
+		await get_tree().create_timer(0.8).timeout
+		while Sprecher.spricht():
+			await get_tree().process_frame
+		await get_tree().create_timer(0.3).timeout
 	for k in s.wahl:
 		if k.zeichen == z:
 			s.tippen(k.position - Vector2(0, 90))
 	while s._folge.is_empty():
 		await get_tree().process_frame
-	s._folge = [1] if kurz else [1, 2, 3]
+	s._folge = [1] if kurz else ([1, 3] if z.is_valid_int() else [1, 2, 3])
 	for a in s._folge.size():
 		while s.phase != "schreiben" or s.aufgabe != a:
 			await get_tree().process_frame

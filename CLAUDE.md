@@ -70,9 +70,11 @@ Konzept mit allen Entscheidungen: https://claude.ai/artifact/CpZmPU1AH664VoGHJux
   In die Trommel und Flaschenpost kamen nur Wörter mit deutlichen Silben (geprüft: ufo unterhose delfin drache daumen koffer kamel wuerfel biene giraffe gurke sind zu undeutlich).
 - Entscheidung 25.12.: Buchstabenlaute spricht Michael einmal ein (Aufnahme im Chat), sie werden geschnitten und heller gemacht und ersetzen dann den Drachen.
   Die Rohaufnahme kommt nicht ins Repo. Wörter und Sätze bleiben beim Drachen (Stimme B), undeutliche werden neu aufgenommen. Umschalter freigegeben.
+- Ziffern 0 bis 9 im Sand (0.13.0, gezeigt, Freigabe offen; Frage an Michael: 7 mit oder ohne Querstrich): Wege in `spur.gd`, Reihenfolge `ZIFFERN` in
+  `schreiben.gd`. Die drei Klötze rechts (`WECHSEL`) führen von den Buchstaben zu den Ziffern und zurück. Zur Ziffer zeigt die Linse die Menge in Münzen.
 - Rechnen in der Schatzhöhle (`schatz.gd`, vom Strand über die Truhe): drei Stufen, Reihenfolge am 25.12. gewählt: 1. Truhe füllen (0.11.0, Zahlen gleich
   bis 10, freigegeben 25.12.), 2. Wie viele sind in der Truhe? (`truhe.gd`,
-  Plus und Minus bis 10, zweite Zahl höchstens 5, 0.12.0, gezeigt, Freigabe offen), 3. Schatz aufteilen (Zerlegen). Aussehen von Höhle, Tablett, Münzen freigegeben.
+  Plus und Minus bis 10, zweite Zahl höchstens 5, 0.12.0, freigegeben 25.12.), 3. Schatz aufteilen (Zerlegen). Aussehen von Höhle, Tablett, Münzen freigegeben.
   Das Tablett ist ein Zehnerfeld (2 x 5); Münzen rollen immer in die nächste freie Mulde, damit man die Fünf auf einen Blick sieht.
   Zahlwörter `zahl_1` bis `zahl_10` stammen aus einer gesprochenen Zählreihe („Wir zählen: eins ... zwei ...“), einzeln gesprochen wurden sie undeutlich.
   Eingang mit Auswahl ist `hoehle.gd`. In den Ansagen „Schatzkiste“ sagen, „Truhe“ verschluckt die Stimme („Tour“); „Münzen“ möglichst meiden.

@@ -11,6 +11,7 @@ var himmel: Sprite2D
 var schrift: Label
 var leuchten: Sprite2D
 var gedimmt := false
+var menge: Array[Muenze] = []
 var groesse := 1.0                 # Groesse im offenen Zustand
 var _t := randf() * 6.0
 var _bild_s := Vector2.ONE
@@ -45,7 +46,35 @@ func _sprite(datei: String, breite: float) -> Sprite2D:
 	return s
 
 
+const WUERFEL := {1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8]}      # Plaetze in einem Feld von 3 x 3
+
+
+## n Muenzen: bis 5 wie auf dem Wuerfel, darueber eine volle Fuenferreihe und der Rest. Bei 0 bleibt die Linse leer.
+func zeige_menge(n: int) -> void:
+	_menge_weg()
+	wort = str(n)
+	schrift.text = ""
+	bild.texture = null
+	_bild_s = Vector2.ONE
+	bild.scale = _bild_s
+	for i in n:
+		var ort := Vector2((i % 5 - 2) * 60.0, -32.0 + (i / 5) * 64.0)
+		if n <= 5:
+			ort = Vector2(WUERFEL[n][i] % 3 - 1, WUERFEL[n][i] / 3 - 1) * 74.0
+		var m := Muenze.neu(ort, 86.0 if n <= 5 else 56.0)
+		bild.add_child(m)
+		menge.append(m)
+	_ruhe()
+
+
+func _menge_weg() -> void:
+	for m in menge:
+		m.queue_free()
+	menge.clear()
+
+
 func zeige_bild(w: String) -> void:
+	_menge_weg()
 	wort = w
 	schrift.text = ""
 	bild.texture = load("res://bilder/w_%s.png" % w)
@@ -56,6 +85,7 @@ func zeige_bild(w: String) -> void:
 
 
 func zeige_buchstabe(z: String) -> void:
+	_menge_weg()
 	wort = z
 	bild.texture = null
 	schrift.text = z

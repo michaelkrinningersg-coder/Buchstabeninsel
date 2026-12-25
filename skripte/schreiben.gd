@@ -1,5 +1,5 @@
 extends Node2D
-## Schreiben im Sand: Buchstaben mit Finger oder Stift nachspuren. Erst in einer Rinne mit Pfeilen, dann auf Punkten, dann frei.
+## Schreiben im Sand: Buchstaben und Ziffern mit Finger oder Stift nachspuren. Erst in einer Rinne mit Pfeilen, dann auf Punkten, dann frei.
 ## Verlaesst der Finger den Weg, bleibt die Spur stehen und die Muschel zeigt, wo es weitergeht.
 
 const AUFGABEN := 6
@@ -9,6 +9,10 @@ const LINSE := Vector2(1600, 520)
 const SPIELRAUM := {1: 88.0, 2: 80.0, 3: 112.0}
 const LOB := ["p_genau", "p_toll"]
 const REIHE := ["I", "L", "O", "S", "A", "M", "T", "F", "E", "P", "N", "R", "U", "H", "D", "K", "W", "B", "G"]     # vom leichten zum schweren Buchstaben
+const ZIFFERN := ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"]
+const WECHSEL := Vector2(1716, 640)          # hier liegen drei Kloetze: 1 2 3 fuehrt zu den Ziffern, A B C zurueck
+
+static var ziffern := false                  # bleibt auch nach der Werft bei der letzten Wahl
 
 var drache: Drache
 var pinguin: Pinguin
@@ -20,6 +24,7 @@ var muschel: Ding                            # zeigt den Startpunkt
 var krebs: Ding                              # laeuft den Weg vor
 var muscheln: Array[Ding] = []
 var wahl: Array[Klotz] = []
+var wechsel: Node2D
 var spur: Spur
 var phase := "start"                         # start, wahl, zeigen, schreiben, geloest, ende
 var ziel := ""
@@ -36,6 +41,8 @@ var _gezeigt := {}
 
 
 func _ready() -> void:
+	if "--ziffern" in OS.get_cmdline_user_args():
+		ziffern = true
 	_buehne()
 	Klang.dauerschleife("meer", -16.0)
 	_waehlen.call_deferred(true)
@@ -104,11 +111,12 @@ func _waehlen(erstes_mal: bool) -> void:
 	phase = "wahl"
 	_warten = 0.0
 	_leeren()
-	for i in REIHE.size():
-		var k := Klotz.neu(REIHE[i], 140.0)
-		k.position = ORT + Fernrohr.raster(i, Fernrohr.REIHEN) * Vector2(172, 188) + Vector2(0, 60)
+	var zeichen := ZIFFERN if ziffern else REIHE
+	for i in zeichen.size():
+		var k := Klotz.neu(zeichen[i], 168.0 if ziffern else 140.0)
+		k.position = ORT + (Fernrohr.raster(i, [5, 5]) * Vector2(212, 232) + Vector2(0, 76) if ziffern else Fernrohr.raster(i, Fernrohr.REIHEN) * Vector2(172, 188) + Vector2(0, 60))
 		k.scale = Vector2.ZERO
-		if Stand.eintrag("schreiben", REIHE[i]).runden > 0:
+		if Stand.eintrag("schreiben", zeichen[i]).runden > 0:
 			var s := Sprite2D.new()
 			s.texture = load("res://bilder/schein.png")
 			s.scale = Vector2.ONE * 0.62
@@ -121,7 +129,57 @@ func _waehlen(erstes_mal: bool) -> void:
 		var tw := create_tween()
 		tw.tween_interval(i * 0.07)
 		tw.tween_property(k, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	await Sprecher.sage((["x_start", 0.2] if erstes_mal else []) + ["x_waehle"])
+	_wechsel_zeigen()
+	if ziffern:
+		await Sprecher.sage(["z_waehle"])
+	else:
+		await Sprecher.sage((["x_start", 0.2] if erstes_mal else []) + ["x_waehle"])
+
+
+## Drei kleine Kloetze rechts zeigen, was es noch gibt.
+func _wechsel_zeigen() -> void:
+	wechsel = Node2D.new()
+	wechsel.position = WECHSEL
+	add_child(wechsel)
+	var zeichen := ["A", "B", "C"] if ziffern else ["1", "2", "3"]
+	for i in 3:
+		var k := Klotz.neu(zeichen[i], 92.0)
+		k.position = [Vector2(-52, 60), Vector2(52, 60), Vector2(0, -30)][i]
+		k.rotation = [-0.05, 0.06, 0.04][i]
+		k.schrift.label_settings.font_color = Boegen.FARBEN[i % 2]
+		wechsel.add_child(k)
+	wechsel.scale = Vector2.ZERO
+	create_tween().tween_property(wechsel, "scale", Vector2.ONE, 0.35).set_delay(0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+func _wechsel_weg() -> void:
+	if is_instance_valid(wechsel):
+		var w := wechsel
+		wechsel = null
+		var tw := create_tween()
+		tw.tween_property(w, "scale", Vector2.ZERO, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+		tw.tween_callback(w.queue_free)
+
+
+func _wechseln() -> void:
+	phase = "start"
+	Sprecher.still()
+	Klang.spiele("plopp", -3.0, 1.2)
+	ziffern = not ziffern
+	_wechsel_weg()
+	for k in wahl:
+		var tw := create_tween()
+		tw.tween_property(k, "scale", Vector2.ZERO, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+		tw.tween_callback(k.queue_free)
+	wahl.clear()
+	await get_tree().create_timer(0.28).timeout
+	if phase == "start":
+		_waehlen(false)
+
+
+## Wie das Zeichen heisst: Buchstaben als Laut, Ziffern als Zahlwort.
+func _name() -> String:
+	return ("zahl_" if ziel.is_valid_int() else "laut_") + ziel.to_lower()
 
 
 func _starten(z: String) -> void:
@@ -137,8 +195,9 @@ func _starten(z: String) -> void:
 		tw.tween_property(k, "scale", Vector2.ZERO, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
 		tw.tween_callback(k.queue_free)
 	wahl.clear()
+	_wechsel_weg()
 	_folge = [1, 1, 2, 2, 3, 3] if Stand.eintrag("schreiben", z).runden == 0 else [1, 2, 2, 3, 3, 3]
-	await Sprecher.sage(["laut_" + z.to_lower(), 0.3])
+	await Sprecher.sage([_name(), 0.3])
 	if phase == "start":
 		_naechste()
 
@@ -163,7 +222,7 @@ func _naechste() -> void:
 	elif stufe == 2 and neue_stufe:
 		await Sprecher.sage(["x_punkte", 0.1])
 	elif stufe == 3 and neue_stufe:
-		await Sprecher.sage(["x_frei", 0.2, "laut_" + ziel.to_lower()])
+		await Sprecher.sage(["x_frei", 0.2, _name()])
 	if nr != aufgabe or phase != "zeigen":
 		return
 	_dran(neue_stufe and stufe == 1)
@@ -242,12 +301,12 @@ func _process(delta: float) -> void:
 func _wiederholen() -> void:
 	match phase:
 		"wahl":
-			Sprecher.sage(["x_waehle"])
+			Sprecher.sage(["z_waehle" if ziffern else "x_waehle"])
 		"schreiben":
 			_muschel_zeigen()
 			var angefangen: bool = spur.strich > 0 or spur.stand[spur.strich] > 0.0
 			if stufe == 3 and not angefangen:
-				Sprecher.sage(["laut_" + ziel.to_lower()])
+				Sprecher.sage([_name()])
 			else:
 				Sprecher.sage(["x_weiter" if angefangen else "x_dran"])
 
@@ -342,13 +401,21 @@ func _geloest() -> void:
 	m.federn(0.25)
 	pinguin.staunen()
 	_lebendig()
-	linse.zeige_bild(Wortschatz.ANLAUTE[ziel][aufgabe % Wortschatz.ANLAUTE[ziel].size()])
-	await Sprecher.sage(["laut_" + ziel.to_lower(), 0.15])
+	if ziel.is_valid_int():
+		linse.zeige_menge(int(ziel))
+	else:
+		linse.zeige_bild(Wortschatz.ANLAUTE[ziel][aufgabe % Wortschatz.ANLAUTE[ziel].size()])
+	await Sprecher.sage([_name(), 0.15])
 	if phase == "ende":
 		return
 	linse.auf()
 	linse.huepfen()
-	await Sprecher.sage(["wort_" + linse.wort, 0.3] + ([LOB.pick_random(), 0.2] if aufgabe % 2 == 1 else []))
+	var lob: Array = [LOB.pick_random(), 0.2] if aufgabe % 2 == 1 else []
+	if ziel.is_valid_int():
+		await _menge_zaehlen()
+		await Sprecher.sage([0.25] + lob)
+	else:
+		await Sprecher.sage(["wort_" + linse.wort, 0.3] + lob)
 	if phase == "ende":
 		return
 	if aufgabe == 0:
@@ -367,23 +434,39 @@ func _geloest() -> void:
 		_runde_fertig()
 
 
+## Zur Ziffer gehoeren so viele Muenzen. Beim ersten Mal werden sie gezaehlt, danach nur gezeigt.
+func _menge_zaehlen() -> void:
+	if aufgabe > 0:
+		await get_tree().create_timer(0.7).timeout
+		return
+	await get_tree().create_timer(0.35).timeout
+	for i in linse.menge.size():
+		var m := linse.menge[i]
+		var s := m.scale
+		var tw := create_tween()
+		tw.tween_property(m, "scale", s * 1.35, 0.1)
+		tw.tween_property(m, "scale", s, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		if not await Sprecher.sage(["zahl_%d" % (i + 1), 0.04]) or phase == "ende":
+			return
+
+
 ## Der geschriebene Buchstabe bewegt sich so, wie er aussieht: Das S schlaengelt, das O rollt, das I springt.
 func _lebendig() -> void:
 	Klang.spiele("huepf", -5.0)
 	var tw := create_tween()
 	match ziel:
-		"S":
+		"S", "2", "3", "5":
 			tw.tween_property(spur, "schlaengeln", 1.0, 0.3)
 			tw.tween_interval(1.0)
 			tw.tween_property(spur, "schlaengeln", 0.0, 0.4)
-		"O":
+		"O", "0", "6", "8", "9":
 			tw.tween_property(spur, "position:x", ORT.x - 150.0, 0.5).set_trans(Tween.TRANS_SINE)
 			tw.parallel().tween_property(spur, "rotation", -0.6, 0.5).set_trans(Tween.TRANS_SINE)
 			tw.tween_property(spur, "position:x", ORT.x + 110.0, 0.7).set_trans(Tween.TRANS_SINE)
 			tw.parallel().tween_property(spur, "rotation", 0.4, 0.7).set_trans(Tween.TRANS_SINE)
 			tw.tween_property(spur, "position:x", ORT.x, 0.4).set_trans(Tween.TRANS_SINE)
 			tw.parallel().tween_property(spur, "rotation", 0.0, 0.4).set_trans(Tween.TRANS_SINE)
-		"I":
+		"I", "1":
 			for i in 2:
 				tw.tween_property(spur, "scale", Vector2(1.18, 0.82), 0.14)
 				tw.tween_property(spur, "scale", Vector2(0.9, 1.1), 0.14)
@@ -451,6 +534,9 @@ func tippen(p: Vector2, nr := 0) -> void:
 		lautsprecher.antippen()
 		return
 	if phase == "wahl":
+		if is_instance_valid(wechsel) and p.distance_to(WECHSEL - Vector2(0, 20)) < 135.0:
+			_wechseln()
+			return
 		for k in wahl:
 			if Rect2(k.position - Vector2(k.kante * 0.55, k.kante * 1.05), Vector2.ONE * k.kante * 1.1).has_point(p):
 				_starten(k.zeichen)

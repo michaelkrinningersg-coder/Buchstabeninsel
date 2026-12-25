@@ -11,7 +11,19 @@ func _ready() -> void:
 	Stand.daten.schiff = {"teile": 12, "gebaut": 12}
 	await get_tree().create_timer(1.2).timeout
 	await bild("s0_wahl")
-	for z in (["M"] if "--kurz" in OS.get_cmdline_user_args() else ["M", "U", "D", "H", "K", "W", "B", "G"]):
+	# Wechsel zu den Ziffern und zurueck
+	for i in 2:
+		s.tippen(s.WECHSEL)
+		await get_tree().create_timer(0.4).timeout
+		while s.phase != "wahl":
+			await get_tree().process_frame
+		await get_tree().create_timer(2.0).timeout
+		await bild("s0_wechsel_%d" % i)
+		print("AUFGABE Wechsel: Ziffern ", s.ziffern, " Kloetze ", s.wahl.size())
+	var liste := ["M", "U", "D", "H", "K", "W", "B", "G"]
+	if "--ziffern" in OS.get_cmdline_user_args():
+		liste = s.ZIFFERN
+	for z in (["M"] if "--kurz" in OS.get_cmdline_user_args() else liste):
 		while s.phase != "wahl":
 			await get_tree().process_frame
 		await get_tree().create_timer(0.7).timeout
@@ -35,12 +47,12 @@ func _ready() -> void:
 			if z == "M" and a == 0:
 				await bild("s1_dran")
 			var reihe := range(s.spur.wege.size())
-			if s.stufe == 3 and z in ["M", "A", "E", "R", "P"]:
+			if s.stufe == 3 and z in ["M", "A", "E", "R", "P", "4", "5", "7"]:
 				reihe.reverse()
 			for i in reihe:
 				await _strich(s, i, fehler and i == 0, "s2_%s_%d_%d" % [z, a, i])
 			await _warte(s, "geloest", a)
-			await get_tree().create_timer(1.1).timeout
+			await get_tree().create_timer(1.9 if z.is_valid_int() else 1.1).timeout
 			await bild("s3_%s_%d_geloest" % [z, a])
 			print("AUFGABE ", z, " ", a + 1, " Stufe ", s.stufe, " Hilfen ", s.hilfen, " ok")
 			if a == 0 and z == "M":
