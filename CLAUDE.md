@@ -47,7 +47,14 @@ Konzept mit allen Entscheidungen: https://claude.ai/artifact/CpZmPU1AH664VoGHJux
 - Gelöstes Wort -> `Stand.sammeln(wort)` (Album). Rundenende -> `Stand.teil_verdienen()`, dann zur Werft und über `Stand.weiter` zurueck ins Spiel.
 - Schiff: `werkzeuge/schiff_teile.py` zerlegt das fertige Bild in zwölf Teile, `schiff.gdshader` blendet sie über eine Karte ein.
   Werft, Strand und Auslaufen nutzen dieselbe Klasse `Schiff`.
-- Flaschenpost: Das ganze Wort wird erst gesprochen, wenn das richtige Bild gefunden ist. Vorher nur die Silben.
+- Flaschenpost: Nach dem Zusammenschieben wird das ganze Wort einmal gesprochen (Wunsch 25.12.). Beim Alleinlesen erst nach einem Fehler oder am Ende.
+- Schreiben: Wege der Buchstaben in `spur.gd` (`STRICHE`, Kasten 0–1, Reihenfolge und Richtung wie in der Schule). Neuer Buchstabe: dort, in `BREIT`
+  und in `REIHE` (`schreiben.gd`). Beginnen zwei Striche am selben Punkt (A, M), entscheidet die Fingerspur, welcher gemeint ist.
+- Aufnahmeseite `aufnahme.gd`: Neuer Laut kommt in die Liste `LAUTE`. Test mit virtuellem Mikrofon (PulseAudio null-sink als Standardeingang).
+- Einfarbige gezeichnete Flächen (Rinne, Welle) bekommen `korn.gdshader`, sonst fallen sie aus dem Aquarellstil.
+- Wörter mit noch unbekannten Buchstaben erst nach den leichten (`LANG` in `lesen.gd`).
 - Silbenfarben überall gleich: `Boegen.FARBEN` (blau, rot).
-- Freigegeben: Fernrohr (24.12.), ABC-Lied gesungen (24.12.), Silbenrutsche (25.12.), Buchstaben L, I, S (25.12.).
-- Gezeigt, Freigabe offen: Silben unter dem Trommelbild, Schiff, Sammelalbum, Flaschenpost.
+- Freigegeben: Fernrohr (24.12.), ABC-Lied gesungen (24.12.), Silbenrutsche, Buchstaben L, I, S, Trommel mit Silben, Schiff,
+  Sammelalbum und Flaschenpost (alle 25.12.).
+- Gezeigt, Freigabe offen: größere Albumbilder, Hilfe und neue Wörter in der Flaschenpost, Schreiben im Sand, Aufnahmeseite.
+- Danach gewünscht: zweite Buchstabengruppe (E, N, T, R, F, P), Rechnen mit der Schatztruhe.

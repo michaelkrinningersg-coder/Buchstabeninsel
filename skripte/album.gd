@@ -100,20 +100,24 @@ func _seite_bauen(nr: int, links: bool) -> Node2D:
 	if z == "*":
 		_raster(c, w.slice(0, 6) if links else w.slice(6), LINKS if links else RECHTS)
 	elif not links:
-		_raster(c, w, RECHTS)
+		_raster(c, w.slice(0, 6), RECHTS)
 	else:
+		# mehr als sechs Bilder: der Buchstabe wird kleiner und macht auch links Platz
+		var voll := w.size() > 6
 		var mitte := LINKS.get_center().x
-		var k := Klotz.neu(z, 330.0)
-		k.name = "Klotz"
-		k.position = Vector2(mitte, 560)
+		var k := Klotz.neu(z, 206.0 if voll else 330.0)
+		k.position = Vector2(mitte - (130.0 if voll else 0.0), 330.0 if voll else 560.0)
 		c.add_child(k)
+		if voll:
+			_raster(c, w.slice(6), Rect2(LINKS.position.x, 380, LINKS.size.x, 532))
 		var s := []
 		for x in Stand.daten.silben:
 			if x.begins_with(z) and Stand.daten.silben[x].allein + Stand.daten.silben[x].mit_hilfe > 0:
 				s.append(x)
 		for i in s.size():
-			var t := Silbe.neu(s[i], 84.0)
-			t.position = Vector2(mitte + (i - (s.size() - 1) * 0.5) * 196.0, 790)
+			var t := Silbe.neu(s[i], 70.0 if voll else 84.0)
+			t.position = Vector2(mitte + 150.0, 230.0 + (i - (s.size() - 1) * 0.5) * 98.0 + 35.0) if voll else \
+					Vector2(mitte + (i - (s.size() - 1) * 0.5) * 196.0, 790)
 			c.add_child(t)
 	return c
 
@@ -279,7 +283,7 @@ func tippen(p: Vector2) -> void:
 	if blaettert:
 		return
 	var z: String = SEITEN[seite]
-	if klotz and absf(p.x - klotz.position.x) < 170.0 and p.y > 220.0 and p.y < 570.0:
+	if klotz and Rect2(klotz.position - Vector2(klotz.kante * 0.52, klotz.kante * 1.02), Vector2.ONE * klotz.kante * 1.04).has_point(p):
 		klotz.huepfen()
 		Sprecher.sage(["laut_" + z.to_lower()])
 		return

@@ -1,14 +1,17 @@
 extends Node2D
 ## Flaschenpost: Im Brief steht ein Wort aus Silben. Erst schiebt das Kind die Silben zusammen und hoert sie,
-## spaeter liest es dasselbe Wort allein. Dann sucht es das passende Bild. Das Wort selbst wird erst am Ende gesprochen.
+## dann wird das ganze Wort einmal gesprochen. Spaeter liest es dasselbe Wort allein. Danach sucht es das passende Bild.
 
 const LEICHT := ["mama", "lama", "oma", "limo", "sofa", "lila"]
-const SCHWER := ["lolli", "lasso", "salami"]
+const SCHWER := ["lolli", "lasso", "salami", "salat"]
+const LANG := ["banane", "melone", "ananas", "ameise"]         # mit Buchstaben, die erst spaeter drankommen
 ## Bilder, die aehnlich klingen oder anfangen: nur wer liest, findet das richtige.
 const AEHNLICH := {
 	"mama": ["lama", "maus", "melone"], "lama": ["mama", "lampe", "salami"], "oma": ["mama", "ofen", "omnibus"],
 	"limo": ["lila", "libelle", "leiter"], "sofa": ["sonne", "seife", "salat"], "lila": ["limo", "libelle", "lama"],
 	"lolli": ["lokomotive", "limo", "lila"], "lasso": ["lama", "lampe", "sofa"], "salami": ["salat", "sofa", "lama"],
+	"salat": ["salami", "sofa", "seife"], "banane": ["ananas", "baum", "boot"], "melone": ["mama", "motorrad", "muschel"],
+	"ananas": ["banane", "ameise", "affe"], "ameise": ["ananas", "apfel", "mama"],
 }
 const AUFGABEN := 6
 const BRIEF := Vector2(960, 300)
@@ -114,6 +117,8 @@ func _neue_runde(erstes_mal: bool) -> void:
 	var alle := LEICHT.duplicate()
 	if LEICHT.all(func(w: String) -> bool: return _gelesen(w) > 0):
 		alle.append_array(SCHWER)
+		if SCHWER.all(func(w: String) -> bool: return _gelesen(w) > 0):
+			alle.append_array(LANG)
 	alle.shuffle()
 	alle.sort_custom(func(a: String, b: String) -> bool: return _gelesen(a) < _gelesen(b))
 	var drei := alle.slice(0, 3)
@@ -274,8 +279,14 @@ func _verbinden(g: int) -> void:
 		if not await _vorlesen(pause) or nr != aufgabe or phase != "lesen":
 			return
 		await get_tree().create_timer(0.35).timeout
-	if nr == aufgabe and phase == "lesen":
+	if nr == aufgabe and phase == "lesen" and await _ganzes_wort() and nr == aufgabe and phase == "lesen":
 		_bilder_zeigen()
+
+
+func _ganzes_wort() -> bool:
+	for g in gruppen:
+		g.huepfen()
+	return await Sprecher.sage(["wort_" + wort, 0.35])
 
 
 ## Jede Silbe klingt und zieht dabei ihren Bogen.
@@ -327,7 +338,7 @@ func _gewaehlt(i: int) -> void:
 		linsen[richtig].strahlen(true)
 	if not await Sprecher.sage(["l_lies", 0.2]) or nr != aufgabe or phase != "helfen":
 		return
-	if await _vorlesen(0.3) and nr == aufgabe and phase == "helfen":
+	if await _vorlesen(0.3) and await _ganzes_wort() and nr == aufgabe and phase == "helfen":
 		phase = "waehlen"
 		_warten = 0.0
 
@@ -416,10 +427,7 @@ func _wiederholen() -> void:
 				gruppen[i].huepfen()
 			Sprecher.sage(["l_schieb"])
 		"waehlen":
-			if gemeinsam or hilfen > 0:
-				if await _vorlesen(0.3) and phase == "waehlen":
-					Sprecher.sage(["l_bild"])
-			else:
+			if await _vorlesen(0.3) and phase == "waehlen" and (not gemeinsam or await _ganzes_wort()) and phase == "waehlen":
 				Sprecher.sage(["l_bild"])
 
 

@@ -1,0 +1,251 @@
+class_name Spur
+extends Node2D
+## Ein Buchstabe als Weg im Sand. Der Finger faehrt die Striche in Schreibrichtung ab, die Rinne fuellt sich mit Wasser.
+## Ursprung ist die Mitte des Buchstabens.
+##
+## Striche: Punkte in einem Kasten von 0..1. "l" = Strecken, "c" = Bezierkurven (Startpunkt, dann je drei Punkte),
+## "o" = Bogen (Mitte, Halbachsen, Startwinkel, Winkel in Grad; negativ = gegen den Uhrzeigersinn).
+
+const BREIT := {"I": 0.3, "L": 0.62, "A": 0.86, "O": 0.92, "S": 0.68, "M": 0.98}
+const STRICHE := {
+	"I": [["l", Vector2(0.5, 0), Vector2(0.5, 1)]],
+	"L": [["l", Vector2(0.12, 0), Vector2(0.12, 1), Vector2(0.95, 1)]],
+	"A": [["l", Vector2(0.5, 0), Vector2(0.03, 1)], ["l", Vector2(0.5, 0), Vector2(0.97, 1)], ["l", Vector2(0.2, 0.66), Vector2(0.8, 0.66)]],
+	"M": [["l", Vector2(0.05, 0), Vector2(0.05, 1)], ["l", Vector2(0.05, 0), Vector2(0.5, 0.7), Vector2(0.95, 0), Vector2(0.95, 1)]],
+	"O": [["o", Vector2(0.5, 0.5), Vector2(0.5, 0.5), -90.0, -360.0]],
+	"S": [["c", Vector2(0.95, 0.15), Vector2(0.78, -0.05), Vector2(0.06, -0.09), Vector2(0.05, 0.25),
+			Vector2(0.04, 0.55), Vector2(0.97, 0.43), Vector2(0.97, 0.74), Vector2(0.97, 1.08), Vector2(0.2, 1.06), Vector2(0.03, 0.85)]],
+}
+const RINNE := 92.0
+const SAND_DUNKEL := Color(0.66, 0.49, 0.31)
+const SAND_HELL := Color(1.0, 0.95, 0.83)
+const GRUND := Color(0.79, 0.64, 0.45)
+const MULDE := Color(0.73, 0.57, 0.38)
+const WASSER := Color(0.22, 0.66, 0.73)
+
+var zeichen := ""
+var hoehe := 620.0
+var stufe := 1                               # 1 Rinne mit Pfeilen, 2 nur Punkte, 3 frei
+var wege: Array[PackedVector2Array] = []     # je Strich dichte Punkte
+var laengen: Array[float] = []
+var stand: Array[float] = []                 # geschaffte Laenge je Strich
+var strich := 0                              # aktueller Strich
+var tinte: Array[PackedVector2Array] = []    # was der Finger wirklich in den Sand gezogen hat (Stufe 2 und 3)
+var schlaengeln := 0.0
+var vorfuehren := 0.0                        # beim Zeigen: gefuellte Laenge des aktuellen Strichs
+var _t := 0.0
+var _schritt := 6.0
+
+
+static func neu(z: String, stufe_: int, hoehe_: float) -> Spur:
+	var s := Spur.new()
+	s.zeichen = z
+	s.stufe = stufe_
+	s.hoehe = hoehe_
+	s.material = gekoernt(0.42)
+	var kasten := Vector2(BREIT[z] * hoehe_, hoehe_)
+	for teil in STRICHE[z]:
+		var roh := PackedVector2Array()
+		match teil[0]:
+			"l":
+				for i in range(1, teil.size()):
+					roh.append((teil[i] - Vector2(0.5, 0.5)) * kasten)
+			"c":
+				for k in range(1, teil.size() - 3, 3):
+					for i in range(0 if k == 1 else 1, 41):
+						roh.append((_bezier(teil[k], teil[k + 1], teil[k + 2], teil[k + 3], i / 40.0) - Vector2(0.5, 0.5)) * kasten)
+			"o":
+				for i in 121:
+					var w := deg_to_rad(teil[3] + teil[4] * i / 120.0)
+					roh.append((teil[1] + Vector2(cos(w), sin(w)) * teil[2] - Vector2(0.5, 0.5)) * kasten)
+		s.wege.append(s._gleichmaessig(roh))
+		s.laengen.append((s.wege[-1].size() - 1) * s._schritt)
+		s.stand.append(0.0)
+	return s
+
+
+static func gekoernt(staerke: float) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shader/korn.gdshader")
+	m.set_shader_parameter("korn", load("res://bilder/korn.png"))
+	m.set_shader_parameter("staerke", staerke)
+	return m
+
+
+static func _bezier(a: Vector2, b: Vector2, c: Vector2, d: Vector2, u: float) -> Vector2:
+	return a.lerp(b, u).lerp(b.lerp(c, u), u).lerp(b.lerp(c, u).lerp(c.lerp(d, u), u), u)
+
+
+func _gleichmaessig(roh: PackedVector2Array) -> PackedVector2Array:
+	var aus := PackedVector2Array([roh[0]])
+	var rest := _schritt
+	for i in roh.size() - 1:
+		var a := roh[i]
+		var len := a.distance_to(roh[i + 1])
+		var weg := rest
+		while weg <= len:
+			aus.append(a.lerp(roh[i + 1], weg / len))
+			weg += _schritt
+		rest = weg - len
+	aus.append(roh[-1])
+	return aus
+
+
+func punkt(nr: int, weg: float) -> Vector2:
+	var w := wege[nr]
+	return w[clampi(int(weg / _schritt), 0, w.size() - 1)]
+
+
+## Hier geht es weiter: Anfang des Strichs oder die Stelle, an der das Kind aufgehoert hat.
+func naechster_punkt() -> Vector2:
+	return punkt(strich, stand[strich])
+
+
+func fertig() -> bool:
+	return strich >= wege.size()
+
+
+## Finger bei p (in eigenen Koordinaten). Liefert false, wenn er den Weg verlassen hat.
+func folgen(p: Vector2, spielraum: float) -> bool:
+	var w := wege[strich]
+	var i0 := maxi(int(stand[strich] / _schritt) - 6, 0)
+	var i1 := mini(int(stand[strich] / _schritt) + 20, w.size() - 1)
+	var bester := -1
+	var weite := spielraum
+	for i in range(i0, i1 + 1):
+		var d := w[i].distance_to(p)
+		if d < weite:
+			weite = d
+			bester = i
+	if bester < 0:
+		return false
+	stand[strich] = maxf(stand[strich], minf(bester * _schritt, laengen[strich]))
+	queue_redraw()
+	return true
+
+
+func strich_geschafft() -> bool:
+	return stand[strich] >= laengen[strich] - 20.0
+
+
+func abschliessen() -> void:
+	stand[strich] = laengen[strich]
+	strich += 1
+	# frei geschrieben: Striche, die schon da sind, ueberspringen
+	while strich < wege.size() and stand[strich] >= laengen[strich]:
+		strich += 1
+	queue_redraw()
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	queue_redraw()
+
+
+func _biegen(p: PackedVector2Array) -> PackedVector2Array:
+	if schlaengeln <= 0.001:
+		return p
+	var q := p.duplicate()
+	for i in q.size():
+		q[i].x += sin(q[i].y * 0.013 + _t * 9.0) * 34.0 * schlaengeln
+	return q
+
+
+## Zittern aus der Fingerspur nehmen, die Form bleibt die des Kindes.
+func _glatt(p: PackedVector2Array) -> PackedVector2Array:
+	var a := p
+	for runde in 3:
+		var b := a.duplicate()
+		for i in range(1, a.size() - 1):
+			b[i] = (a[i - 1] + a[i] * 2.0 + a[i + 1]) * 0.25
+		a = b
+	return a
+
+
+func _linie(p: PackedVector2Array, f: Color, b: float, versatz := Vector2.ZERO) -> void:
+	if p.size() < 2:
+		if p.size() == 1:
+			draw_circle(p[0] + versatz, b * 0.5, f, true, -1.0, true)
+		return
+	draw_set_transform(versatz)
+	# Kreise an Ecken und Enden runden den Strich ab
+	draw_circle(p[0], b * 0.5, f, true, -1.0, true)
+	draw_circle(p[-1], b * 0.5, f, true, -1.0, true)
+	var stueck := PackedVector2Array([p[0]])
+	for i in range(1, p.size()):
+		stueck.append(p[i])
+		if i < p.size() - 1 and absf((p[i] - p[i - 1]).angle_to(p[i + 1] - p[i])) > 0.35:
+			draw_circle(p[i], b * 0.5, f, true, -1.0, true)
+			draw_polyline(stueck, f, b, true)
+			stueck = PackedVector2Array([p[i]])
+	if stueck.size() > 1:
+		draw_polyline(stueck, f, b, true)
+	draw_set_transform(Vector2.ZERO)
+
+
+func _wasser(p: PackedVector2Array) -> void:
+	_linie(p, Color(0.93, 0.98, 0.98), RINNE - 10.0)
+	_linie(p, WASSER, RINNE - 24.0 + sin(_t * 5.0) * 2.0)
+	_linie(p, Color(0.50, 0.84, 0.86), 20.0, Vector2(-9, -9))
+
+
+func _draw() -> void:
+	if stufe == 1:
+		# alle Rinnen zuerst, damit sich die Raender nicht ueberschneiden
+		var gebogen: Array[PackedVector2Array] = []
+		for w in wege:
+			gebogen.append(_biegen(w))
+		for w in gebogen:
+			_linie(w, SAND_HELL, RINNE + 16.0, Vector2(4, 6))
+		for w in gebogen:
+			_linie(w, SAND_DUNKEL, RINNE + 6.0, Vector2(-2, -4))
+		for w in gebogen:
+			_linie(w, GRUND, RINNE - 4.0, Vector2(1, 3))
+		for w in gebogen:
+			_linie(w, MULDE, RINNE - 40.0, Vector2(-3, -4))
+		for i in wege.size():
+			var voll := maxf(stand[i], vorfuehren if i == strich else 0.0)
+			if voll > 0.0:
+				_wasser(gebogen[i].slice(0, int(voll / _schritt) + 1))
+		if not fertig():
+			_pfeile(strich, maxf(stand[strich], vorfuehren))
+	else:
+		if stufe == 3:
+			# zwei Hilfslinien geben Groesse und Platz vor
+			for y in [-hoehe * 0.5, hoehe * 0.5]:
+				var l := PackedVector2Array()
+				for i in 25:
+					l.append(Vector2(-430.0 + i * 860.0 / 24.0, y + sin(i * 1.3) * 3.0))
+				draw_polyline(l, Color(SAND_HELL, 0.9), 11.0, true)
+				draw_set_transform(Vector2(0, -3))
+				draw_polyline(l, Color(0.60, 0.44, 0.27, 0.65), 6.0, true)
+				draw_set_transform(Vector2.ZERO)
+		if stufe == 2 and not fertig():
+			for i in range(strich, wege.size()):
+				var w := wege[i]
+				for k in range(0, w.size(), 8):
+					if k * _schritt > stand[i]:
+						draw_circle(w[k], 10.0, Color(0.45, 0.31, 0.18, 0.62 if i == strich else 0.34), true, -1.0, true)
+						draw_circle(w[k] + Vector2(-2, -3), 4.0, Color(1, 0.95, 0.85, 0.5), true, -1.0, true)
+		var spuren := tinte.map(_glatt)
+		for s in spuren:
+			_linie(_biegen(s), SAND_HELL, 60.0, Vector2(4, 6))
+		for s in spuren:
+			_linie(_biegen(s), SAND_DUNKEL, 52.0, Vector2(-2, -4))
+		for s in spuren:
+			_linie(_biegen(s), GRUND, 44.0, Vector2(1, 3))
+		for s in spuren:
+			_linie(_biegen(s), MULDE, 24.0, Vector2(-2, -2))
+
+
+## Helle Pfeile wandern in Schreibrichtung durch den Rest der Rinne.
+func _pfeile(nr: int, ab: float) -> void:
+	var abstand := 104.0
+	var weg := ab + 74.0 + fposmod(_t * 46.0, abstand)
+	while weg < laengen[nr] - 26.0:
+		var p := punkt(nr, weg)
+		var r := (punkt(nr, weg + 12.0) - punkt(nr, weg - 12.0)).normalized()
+		var q := r.orthogonal()
+		var sicht := clampf((weg - ab - 60.0) / 40.0, 0.0, 1.0) * clampf((laengen[nr] - 20.0 - weg) / 40.0, 0.0, 1.0)
+		draw_polyline(PackedVector2Array([p - r * 11.0 + q * 19.0, p + r * 11.0, p - r * 11.0 - q * 19.0]), Color(1, 0.98, 0.9, 0.92 * sicht), 10.0, true)
+		weg += abstand

@@ -312,6 +312,9 @@ if __name__ == "__main__":
         a = np.hstack([a[:, :r], cv2.resize(a[:, r:-r], (1100 - 2 * r, 470), interpolation=cv2.INTER_CUBIC), a[:, -r:]])
         cv2.imwrite(str(ZIEL / "brief.png"), a); daten["dinge"]["brief"] = [a.shape[1], a.shape[0]]
         cv2.imwrite(str(ZIEL / "kajuete.png"), cv2.resize(lesen("kajuete.png")[..., :3], (1920, 1084), interpolation=cv2.INTER_AREA))
+    if (ROH / "sand.png").exists():
+        daten["dinge"] |= dinge("stock.png", ["stock"], 620, reihen=1)
+        cv2.imwrite(str(ZIEL / "sand.png"), cv2.resize(lesen("sand.png")[..., :3], (1920, 1084), interpolation=cv2.INTER_AREA))
     if (ROH / "brett.png").exists():
         daten["dinge"] |= dinge("brett.png", ["brett", "hammer"], 1400)
         cv2.imwrite(str(ZIEL / "buch.png"), cv2.resize(lesen("buch.png")[..., :3], (1920, 1084), interpolation=cv2.INTER_AREA))

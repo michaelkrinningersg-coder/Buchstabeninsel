@@ -18,6 +18,8 @@ var palmen: Array[Sprite2D] = []
 var regenbogen: Node2D
 var delfin: Sprite2D
 var _neues := not Stand.neue_bilder().is_empty()
+var _eltern: Haltering                    # Mikrofon oben rechts, nur fuer Eltern
+var _stock: Ding
 var _post: Ding
 var _album: Ding
 var _vorn: Array = []                    # antippbare Dinge, vorderstes zuerst
@@ -41,7 +43,10 @@ func _ready() -> void:
 	_noten = Ding.neu("knopf_noten", Vector2(132, 208), 160.0, false)
 	_noten.aktion = _zum_lied
 	add_child(_noten)
-	_vorn = [_noten, _album, krebs, muschel, pinguin, drache, _trommel, roboter, _rutsche, _rohr, truhe, fass, _post, papagei, schiff]
+	_eltern = Haltering.neu("knopf_mikrofon", Vector2(1850, 76), 104.0)
+	_eltern.ausgeloest.connect(func() -> void: get_tree().change_scene_to_file("res://szenen/aufnahme.tscn"))
+	add_child(_eltern)
+	_vorn = [_eltern, _noten, _album, _stock, krebs, muschel, pinguin, drache, _trommel, roboter, _rutsche, _rohr, truhe, fass, _post, papagei, schiff]
 	Klang.dauerschleife("meer", -9.0)
 	for a in OS.get_cmdline_user_args():
 		if a == "--film":
@@ -49,7 +54,7 @@ func _ready() -> void:
 		if a.begins_with("--fernrohr"):
 			get_tree().change_scene_to_file.call_deferred("res://szenen/fernrohr.tscn")
 			return
-		for z in ["werft", "auslaufen", "album", "lesen"]:
+		for z in ["werft", "auslaufen", "album", "lesen", "schreiben", "aufnahme"]:
 			if a == "--" + z:
 				get_tree().change_scene_to_file.call_deferred("res://szenen/%s.tscn" % z)
 				return
@@ -133,6 +138,9 @@ func _dinge() -> void:
 	_album = Ding.neu("album", Vector2(668, 1062), 176.0)
 	_album.aktion = _zum_album
 	add_child(_album)
+	_stock = Ding.neu("stock", Vector2(1556, 1072), 118.0, false)
+	_stock.aktion = _zum_sand
+	add_child(_stock)
 	_rutsche = Ding.neu("rutsche", Vector2(852, 908), 168.0)
 	_rutsche.aktion = _zur_rutsche
 	add_child(_rutsche)
@@ -177,7 +185,7 @@ func _process(delta: float) -> void:
 	if _ruhe > 7.0:
 		# niemand tippt: ein zufaelliges Ding macht auf sich aufmerksam
 		_ruhe = 0.0
-		var d: Ding = [truhe, fass, muschel, krebs, papagei, _rohr, _rutsche, _trommel, _noten, _post, _album].pick_random()
+		var d: Ding = [truhe, fass, muschel, krebs, papagei, _rohr, _rutsche, _trommel, _noten, _post, _album, _stock].pick_random()
 		if _neues and randf() < 0.6:
 			d = _album
 		if not d.beschaeftigt:
@@ -188,6 +196,8 @@ func _process(delta: float) -> void:
 func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventScreenTouch and e.pressed:
 		tippen(get_canvas_transform().affine_inverse() * e.position)
+	elif e is InputEventScreenTouch:
+		_eltern.loslassen()
 	elif e is InputEventKey and e.pressed:
 		if e.keycode == KEY_ESCAPE:
 			get_tree().quit()
@@ -260,6 +270,12 @@ func _zur_post() -> void:
 	Klang.spiele("glitzer")
 	await _post.federn().finished
 	get_tree().change_scene_to_file("res://szenen/lesen.tscn")
+
+
+func _zum_sand() -> void:
+	Klang.spiele("glitzer")
+	await _stock.federn().finished
+	get_tree().change_scene_to_file("res://szenen/schreiben.tscn")
 
 
 func _zum_album() -> void:

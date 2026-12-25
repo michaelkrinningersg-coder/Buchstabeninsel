@@ -4,7 +4,7 @@ config_version=5
 [application]
 config/name="Buchstabeninsel"
 config/description="Lernspiel: Laute, Buchstaben, Silben"
-config/version="0.7.0"
+config/version="0.8.0"
 config/icon="res://icon.png"
 run/main_scene="res://szenen/strand.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
@@ -28,6 +28,10 @@ texture={
 "mipmaps/generate": true,
 "process/fix_alpha_border": true
 }
+
+[audio]
+
+driver/enable_input=true
 
 [input_devices]
 pointing/emulate_touch_from_mouse=true
