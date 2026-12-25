@@ -66,8 +66,8 @@ Konzept mit allen Entscheidungen: https://claude.ai/artifact/CpZmPU1AH664VoGHJux
 - Freigegeben: Fernrohr (24.12.), ABC-Lied gesungen (24.12.), Silbenrutsche, Buchstaben L, I, S, Trommel mit Silben, Schiff,
   Sammelalbum (große Bilder), Flaschenpost (mit gesprochenem Wort), Schreiben im Sand, Aufnahmeseite (alle 25.12.).
 - Buchstaben E, N, T, R, F, P freigegeben, alle Buchstaben sofort wählbar (25.12.).
-- Dritte Gruppe U, D, H, K, W, B, G (0.10.0): Laute aus `laute_gruppe3.py`, Silben WA, WO, MU, UN aus `silben_schnitt_gruppe3.txt`. In allen Spielen, Freigabe offen.
+- Dritte Gruppe U, D, H, K, W, B, G (0.10.0): Laute aus `laute_gruppe3.py`, Silben WA, WO, MU, UN aus `silben_schnitt_gruppe3.txt`. In allen Spielen, freigegeben samt der 32 Wörter (25.12.).
   In die Trommel und Flaschenpost kamen nur Wörter mit deutlichen Silben (geprüft: ufo unterhose delfin drache daumen koffer kamel wuerfel biene giraffe gurke sind zu undeutlich).
 - Entscheidung 25.12.: Buchstabenlaute spricht Michael einmal ein (Aufnahme im Chat), sie werden geschnitten und heller gemacht und ersetzen dann den Drachen.
   Die Rohaufnahme kommt nicht ins Repo. Wörter und Sätze bleiben beim Drachen (Stimme B), undeutliche werden neu aufgenommen. Umschalter freigegeben.
-- Danach gewünscht: Rechnen mit der Schatztruhe.
+- In Arbeit: Rechnen mit der Schatztruhe (Entwürfe zur Auswahl).
