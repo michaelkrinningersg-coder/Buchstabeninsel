@@ -15,8 +15,10 @@ var bogen := 0.0:                 # 0 = kein Bogen, 1 = ganz gezeichnet
 var luecke := 0.0:                # Abstand zwischen den Kloetzen
 	set(w):
 		luecke = w
-		for i in kloetze.size():
-			kloetze[i].position.x = (i - (kloetze.size() - 1) * 0.5) * (kante * 0.98 + w)
+		var x := -(breite() + w * (kloetze.size() - 1)) * 0.5
+		for k in kloetze:
+			k.position.x = x + k.breite * 0.49
+			x += k.breite * 0.98 + w
 
 
 static func neu(text_: String, kante_: float, farbe_ := Color(0.80, 0.22, 0.16)) -> Silbe:
@@ -31,19 +33,38 @@ static func neu(text_: String, kante_: float, farbe_ := Color(0.80, 0.22, 0.16))
 	s.leuchten.modulate = Color(1.0, 0.86, 0.3, 0.0)
 	s.leuchten.show_behind_parent = true      # sonst liegt der Schein ueber dem Bogen
 	s.add_child(s.leuchten)
-	for z in text_:
-		var k := Klotz.neu(z, kante_)
+	for z in laute(text_):
+		var k := Klotz.neu(z, kante_, true)
 		s.kloetze.append(k)
 		s.add_child(k)
 	s.luecke = 0.0
 	return s
 
 
+## Buchstaben, die zusammen einen Laut ergeben, bleiben zusammen: SCHU wird SCH und U.
+static func laute(t: String) -> PackedStringArray:
+	var aus := PackedStringArray()
+	var i := 0
+	while i < t.length():
+		var n := 3 if t.substr(i, 3) == "SCH" else (2 if t.substr(i, 2) in ["EI", "AU"] else 1)
+		aus.append(t.substr(i, n))
+		i += n
+	return aus
+
+
+## So breit sind die Kloetze eines Texts nebeneinander.
+static func breite_von(t: String, kante_: float) -> float:
+	var b := 0.0
+	for z in laute(t):
+		b += kante_ * Klotz.BREITER[z.length() - 1] * 0.98
+	return b
+
+
 func _draw() -> void:
 	if bogen <= 0.01:
 		return
 	var p := PackedVector2Array()
-	var halb := kante * 0.46 * kloetze.size()
+	var halb := breite() * 0.47
 	for i in 41:
 		var u := i / 40.0 * bogen
 		p.append(Vector2(lerpf(-halb, halb, u), kante * 0.06 + sin(u * PI) * kante * 0.24))
@@ -107,7 +128,10 @@ func getroffen(p: Vector2) -> bool:
 
 
 func breite() -> float:
-	return kloetze.size() * kante * 0.98
+	var b := 0.0
+	for k in kloetze:
+		b += k.breite * 0.98
+	return b
 
 
 ## Buchstaben in der Silbenfarbe statt in Holzbraun.

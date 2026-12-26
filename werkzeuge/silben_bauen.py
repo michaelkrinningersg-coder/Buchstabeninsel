@@ -68,6 +68,8 @@ def melodie(u): return F0 if u <= 1 else F0*(1+.09*np.sin(np.pi*min((u-1)/.6, 1)
 
 
 for silbe, werte in SCHNITT.items():
+    if werte.count(",") == 2:                              # nur Datei,Anfang,Ende: einzelne Silbe fuer Trommel und Flaschenpost (AU, TO, EI ...)
+        datei, a, b = werte.split(","); y, sr = sf.read(f"{AUF}/{datei}.wav"); ablegen(y[int(float(a)*sr):int(float(b)*sr)], sr, "silbe_"+silbe); continue
     datei, a, g, b, satz, *extra = werte.split(","); a, g, b, satz = map(float, (a, g, b, satz)); y, sr = sf.read(f"{AUF}/{datei}.wav"); s = y[int(a*sr):int(b*sr)]
     normal = s if b-a > .26 else dehnen(ausgleichen(s, sr, .3), sr, g-a, max(g-a, .08), .30, melodie)[0]
     ablegen(normal, sr, "silbe_"+silbe)

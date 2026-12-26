@@ -11,7 +11,9 @@ const WOERTER := ["maus", "hund", "kuh", "fisch", "mond", "baum", "boot", "krebs
 	"uhr", "haus", "hut", "herz", "wal", "wurm", "wolf", "ball", "baer", "buch", "geist",
 	"uhu", "dino", "hase", "hose", "dose", "wolke", "krone", "kuchen", "gabel",
 	"banane", "melone", "ameise", "ananas", "omnibus", "motorrad", "schmetterling", "salami",
-	"tomate", "roboter", "gitarre"]
+	"tomate", "roboter", "gitarre",
+	"zahn", "zelt", "zug", "schaf", "schiff", "schuh", "schwein", "eis", "clown",
+	"auto", "auge", "aufzug", "eimer", "jacke", "jojo", "zebra", "schlange", "schnecke", "computer"]
 const AUFGABEN := 6
 const START := Vector2(330, 668)
 const STEINE := [Vector2(610, 690), Vector2(850, 676), Vector2(1090, 690), Vector2(1330, 676)]

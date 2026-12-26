@@ -22,10 +22,15 @@ W = {"affe": "a f|+ə", "ente": "ɛ n|t ə", "igel": "iː|ɡ ə l", "loewe": "l 
      "uhu": "uː|h uː", "ufo": "uː|f oː", "unterhose": "ʊ n|t ɐ|h oː|z ə", "dino": "d iː|n oː", "delfin": "d ɛ l|f iː n", "drache": "d r a|x ə", "dose": "d oː|z ə",
      "daumen": "d a ʊ|m ə n", "hase": "h aː|z ə", "hose": "h oː|z ə", "koffer": "k ɔ f|+ɐ", "kamel": "k a|m eː l", "kuchen": "k uː|x ə n", "krone": "k r oː|n ə",
      "wolke": "v ɔ l|k ə", "wuerfel": "v y|f ə l", "biene": "b iː|n ə", "gabel": "ɡ aː|b ə l", "giraffe": "ɡ i|r a f|+ə", "gitarre": "ɡ i|t a r|+ə", "gurke": "ɡ ʊ ɾ|k ə",
+     "jacke": "j a k|+ə", "jojo": "j oː|j oː", "zebra": "ts eː|b r a", "zitrone": "ts i|t r oː|n ə", "schere": "ʃ eː|r ə", "schlange": "ʃ l a ŋ|+ə", "schnecke": "ʃ n ɛ k|+ə",
+     "eimer": "a ɪ|m ɐ", "eidechse": "a ɪ|d ɛ k|s ə", "auto": "a ʊ|t oː", "auge": "a ʊ|ɡ ə", "aufzug": "a ʊ f|ts uː k", "vogel": "f oː|ɡ ə l", "vase": "v aː|z ə",
+     "vulkan": "v ʊ l|k aː n", "computer": "k ɔ m|p j uː|t ɐ", "qualle": "k v a l|+ə",
+     # geprueft und zu undeutlich: zitrone schere eidechse vogel vase vulkan qualle
+     **dict.fromkeys(("zahn", "zelt", "zug", "schaf", "schiff", "schuh", "schwein", "eis", "clown", "yak"), "a"),
      **dict.fromkeys(("nest", "nuss", "tisch", "ring", "frosch", "fuchs", "pilz", "uhr", "haus", "hut", "herz", "wal", "wurm", "wolf", "ball", "baer", "buch", "geist"), "a")}
 # Wo die Ausrichtung danebenliegt: Grenze von Hand, oder gleich die gepruefte Silbe von der Rutsche nehmen
 GRENZE = {"salami": {2: .445}}
-AUS_SILBE = {"limo": ["li", "mo"], "lila": ["li", "la"]}
+AUS_SILBE = {"limo": ["li", "mo"], "lila": ["li", "la"], "auto": ["au", "to"], "jojo": ["jo", "jo"], "eimer": ["ei", "mer"], "zebra": ["ze", "bra"]}
 VORLAUF = {**dict.fromkeys("mnl", .068), **dict.fromkeys("vzfr", .07), **dict.fromkeys("ptkbdɡs", .045)}   # so lange vor der Spitze beginnt ein Mitlaut
 
 

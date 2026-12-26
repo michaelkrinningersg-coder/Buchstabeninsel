@@ -6,8 +6,9 @@ extends Node2D
 const WORT := {"MA": "mama", "MO": "motorrad", "AM": "ampel", "OM": "omnibus", "LA": "lama", "LO": "lokomotive",
 	"LI": "libelle", "SA": "salat", "SO": "sofa", "IM": "imker",
 	"NA": "nase", "RO": "roboter", "FA": "fahrrad", "FE": "feder", "EN": "ente",
-	"WA": "wal", "WO": "wolke", "MU": "muschel", "UN": "unterhose"}
-const MUND := {"M": 0.0, "L": 0.3, "S": 0.12, "I": 0.4, "A": 0.85, "O": 0.7, "E": 0.5, "N": 0.2, "R": 0.45, "F": 0.1, "U": 0.35, "W": 0.12}
+	"WA": "wal", "WO": "wolke", "MU": "muschel", "UN": "unterhose",
+	"JA": "jacke", "JO": "jojo", "SCHA": "schaf", "SCHU": "schuh", "MAU": "maus", "SEI": "seife", "LEI": "leiter"}
+const MUND := {"M": 0.0, "L": 0.3, "S": 0.12, "I": 0.4, "A": 0.85, "O": 0.7, "E": 0.5, "N": 0.2, "R": 0.45, "F": 0.1, "U": 0.35, "W": 0.12, "J": 0.35, "SCH": 0.2, "EI": 0.7, "AU": 0.7}
 const AUFGABEN := 6
 const ORT := Vector2(310, 205)              # linke obere Ecke der Rutsche
 const KANTE := 112.0
@@ -29,7 +30,11 @@ var fertig: Silbe
 var tafeln: Array[Silbe] = []
 var muscheln: Array[Ding] = []
 var phase := "start"                        # start, rutschen, zusammen, finden, geloest, ende
-var silbe := ""
+var silbe := "":
+	set(w):
+		silbe = w
+		laute = Silbe.laute(w)
+var laute: PackedStringArray = []            # die beiden Laute der Silbe, z. B. SCH und U
 var aufgabe := 0
 var hilfen := 0
 var ort_s := 0.0                            # Strecke, die der Pinguin gerutscht ist
@@ -222,26 +227,26 @@ func _rutschen_anfangen() -> void:
 	_ziel_s = 0.0
 	if ort_s > 1.0 or _liegt:
 		await _zurueck_auf_den_turm()
-	klotz_a = Klotz.neu(silbe[0], KANTE)
-	klotz_b = Klotz.neu(silbe[1], KANTE)
+	klotz_a = Klotz.neu(laute[0], KANTE, true)
+	klotz_b = Klotz.neu(laute[1], KANTE, true)
 	_bahn.add_child(klotz_a)
 	_bahn.add_child(klotz_b)
 	_setze_pinguin(0.0)
-	_auf_bahn(klotz_b, _kontakt() + VORSPRUNG + KANTE)
+	_auf_bahn(klotz_b, _kontakt() + _vorsprung() + _abstand())
 	for k in [klotz_a, klotz_b]:
 		k.scale = Vector2.ZERO
 		create_tween().tween_property(k, "scale", Vector2.ONE, 0.32).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		Klang.spiele("plopp", -6.0)
 		await get_tree().create_timer(0.2).timeout
-	_halt.stream = _halteton(silbe[0])
+	_halt.stream = _halteton(laute[0])
 	_halt.volume_db = -60.0
 	_halt_db = -60.0
 	phase = "rutschen"
 	klotz_a.huepfen()
 	var nr := aufgabe
-	if await Sprecher.sage([_laut(silbe[0]), 0.25]) and phase == "rutschen" and nr == aufgabe and ort_s < 5.0:
+	if await Sprecher.sage([_laut(laute[0]), 0.25]) and phase == "rutschen" and nr == aufgabe and ort_s < 5.0:
 		klotz_b.huepfen()
-		if await Sprecher.sage([_laut(silbe[1]), 0.3]) and phase == "rutschen" and nr == aufgabe and ort_s < 5.0 and not _finger:
+		if await Sprecher.sage([_laut(laute[1]), 0.3]) and phase == "rutschen" and nr == aufgabe and ort_s < 5.0 and not _finger:
 			if nr == 0:
 				await Sprecher.sage(["s_zieh"])
 			_zeige_weg()
@@ -263,7 +268,21 @@ func _halteton(z: String) -> AudioStream:
 
 ## Strecke, bei der der vordere Klotz den hinteren beruehrt.
 func _kontakt() -> float:
-	return weg.get_baked_length() - VORSPRUNG - KANTE - 12.0
+	return weg.get_baked_length() - _vorsprung() - _abstand() - 12.0 - (_breite_b() - KANTE) * 0.5
+
+
+## Der Klotz liegt vor dem Pinguin; ein breiter braucht mehr Platz.
+func _vorsprung() -> float:
+	return VORSPRUNG + ((klotz_a.breite - KANTE) * 0.5 if klotz_a else 0.0)
+
+
+## Abstand der beiden Klotzmitten, wenn sie sich beruehren.
+func _abstand() -> float:
+	return (klotz_a.breite if klotz_a else KANTE) * 0.5 + _breite_b() * 0.5
+
+
+func _breite_b() -> float:
+	return klotz_b.breite if klotz_b else KANTE
 
 
 func _auf_bahn(n: Node2D, s: float) -> void:
@@ -278,7 +297,7 @@ func _setze_pinguin(s: float) -> void:
 	pinguin.position = t.origin + Vector2(-34, 10) * clampf(1.0 - s / 60.0, 0.0, 1.0)
 	pinguin.rotation = t.get_rotation() * clampf(s / 60.0, 0.0, 1.0)
 	if klotz_a and phase != "zusammen":
-		_auf_bahn(klotz_a, s + VORSPRUNG)
+		_auf_bahn(klotz_a, s + _vorsprung())
 	_staub.position = t.origin
 
 
@@ -326,7 +345,7 @@ func _process(delta: float) -> void:
 	_halt.volume_db = _halt_db
 	_staub.emitting = _liegt and tempo > 140.0
 	if _halt.playing and _halt_db > -30.0:
-		drache.mund(MUND[silbe[0]])
+		drache.mund(MUND[laute[0]])
 	else:
 		drache.mund(Sprecher.mund() if Sprecher.spricht() else 0.0)
 
@@ -376,7 +395,7 @@ func _zusammen() -> void:
 
 
 func _zur_anzeige(s: Silbe, pause := 0.0) -> void:
-	var f := 1.72 * KANTE / s.kante
+	var f := minf(1.72 * KANTE / s.kante, 415.0 / s.breite())      # breite Silben stossen sonst an die Linse
 	var tw := create_tween()
 	if pause > 0.0:
 		s.huepfen()
@@ -434,9 +453,16 @@ func _finden_anfangen() -> void:
 	var auswahl: Array = _folge[aufgabe][2].duplicate()
 	auswahl.shuffle()
 	tafeln.clear()
+	var ganz := 0.0
+	for a in auswahl:
+		ganz += Silbe.breite_von(a, 1.0)
+	var kante := minf(150.0, 1010.0 / ganz)
+	var luecke := 106.0
+	var x := 960.0 - (ganz * kante + luecke * (auswahl.size() - 1)) * 0.5
 	for i in auswahl.size():
-		var t := Silbe.neu(auswahl[i], 150.0)
-		t.position = Vector2(960 + (i - (auswahl.size() - 1) * 0.5) * 400.0, 958)
+		var t := Silbe.neu(auswahl[i], kante)
+		t.position = Vector2(x + t.breite() * 0.5, 958)
+		x += t.breite() + luecke
 		t.scale = Vector2.ZERO
 		add_child(t)
 		move_child(t, muscheln[0].get_index())
@@ -519,9 +545,9 @@ func _wiederholen() -> void:
 		"rutschen":
 			if ort_s < 5.0:
 				klotz_a.huepfen()
-				if await Sprecher.sage([_laut(silbe[0]), 0.25]) and phase == "rutschen":
+				if await Sprecher.sage([_laut(laute[0]), 0.25]) and phase == "rutschen":
 					klotz_b.huepfen()
-					if await Sprecher.sage([_laut(silbe[1]), 0.25, "s_zieh"]) and phase == "rutschen":
+					if await Sprecher.sage([_laut(laute[1]), 0.25, "s_zieh"]) and phase == "rutschen":
 						_zeige_weg()
 		"finden":
 			_frage()

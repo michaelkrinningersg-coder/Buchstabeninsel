@@ -3,7 +3,7 @@
 Lernspiel für den Touch-Bildschirm: Laute, Buchstaben, Silben, später Schreiben und Rechnen.
 Gebaut mit Godot 4.7.1, läuft als einzelne exe unter Windows, ohne Internet.
 
-**Stand 0.15.0:** Pirateninsel mit acht Lernspielen, dem ganzen Alphabet samt SCH, EI und AU, Schiff, Sammelalbum und Aufnahmeseite für eigene Laute. Drache, Roboter und Piratenpinguin regen sich auch von selbst,
+**Stand 0.16.0:** Pirateninsel mit acht Lernspielen, dem ganzen Alphabet samt SCH, EI und AU, Schiff, Sammelalbum und Aufnahmeseite für eigene Laute. Drache, Roboter und Piratenpinguin regen sich auch von selbst,
 Truhe, Fass, Muschel, Krebs, Papagei, Schiff, Palmen, Meer und Wasserfall lassen sich antippen.
 
 Das **Fernrohr** am Strand öffnet das erste Lernspiel: Buchstabe wählen (M, A, O, L, I, S und E, N, T, R, F, P), dann das Bild antippen, das mit diesem Laut
@@ -23,7 +23,7 @@ Unter dem Bild stehen die Silben in Blau und Rot (BA NA NE).
 
 Die **Flaschenpost** (Flasche im Meer) ist das erste Lesespiel: Im Brief liegen Silben, das Kind schiebt sie zusammen (LI + MO) und hört sie dabei.
 Danach wird das Wort einmal ganz gesprochen, und das Kind sucht das passende Bild unter ähnlichen Wörtern. In der zweiten Hälfte der Runde liest es dieselben Wörter allein.
-Wörter: MAMA, LAMA, OMA, LIMO, SOFA, LILA, dann LOLLI, LASSO, SALAMI, SALAT, dann PAPA, OPA, NASE, ENTE, TASSE, PIRAT, TOMATE
+Wörter: MAMA, LAMA, OMA, LIMO, SOFA, LILA, dann LOLLI, LASSO, SALAMI, SALAT, dann PAPA, OPA, NASE, ENTE, TASSE, PIRAT, TOMATE, dann HASE, HOSE, DINO, DOSE, UHU, WOLKE, KRONE, GABEL, dann AUTO, JOJO, EIMER, SEIFE, LEITER, ZEBRA
 und zuletzt BANANE, MELONE, ANANAS, AMEISE, PIZZA. Eine neue Stufe öffnet sich, wenn aus der vorigen alles einmal gelesen ist.
 
 **Schreiben im Sand** (Spirale mit Stock): alle 26 Buchstaben und die Ziffern 0 bis 9 (drei Klötze rechts antippen) mit Finger oder Stift schreiben. Der Krebs läuft den Weg vor, dann drei Stufen:

@@ -7,6 +7,10 @@ var ordner := "user://"
 
 func _ready() -> void:
 	var s = get_parent()
+	for w in OS.get_cmdline_user_args():                  # --silben=JA,SCHU,MAU: alle anderen gelten schon als geuebt
+		if w.begins_with("--silben="):
+			for k in s.WORT:
+				Stand.silbe(k).runden = 0 if k in w.trim_prefix("--silben=").split(",") else 9
 	Stand.daten.schiff = {"teile": 12, "gebaut": 12}      # sonst geht es am Rundenende in die Werft
 	for a in s.AUFGABEN:
 		await _warte(s, ["rutschen", "finden"], a)

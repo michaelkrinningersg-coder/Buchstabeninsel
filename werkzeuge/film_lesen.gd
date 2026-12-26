@@ -11,7 +11,7 @@ func _ready() -> void:
 	s._folge = [["limo", true], ["salami", true], ["mama", true], ["limo", false], ["mama", false], ["salami", false]]
 	var kurz := "--kurz" in OS.get_cmdline_user_args()
 	if kurz:
-		s._folge[0] = ["papa", true]
+		s._folge[0] = ["auto", true]
 		s._naechste()
 	for a in ([0] if kurz else [0, 1, 3]):
 		while s.phase != "flasche" or s.aufgabe != a:

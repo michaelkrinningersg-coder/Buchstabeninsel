@@ -75,13 +75,18 @@ Konzept mit allen Entscheidungen: https://claude.ai/artifact/CpZmPU1AH664VoGHJux
 - Rechnen in der Schatzhöhle (`schatz.gd`, vom Strand über die Truhe): drei Stufen, Reihenfolge am 25.12. gewählt: 1. Truhe füllen (0.11.0, Zahlen gleich
   bis 10, freigegeben 25.12.), 2. Wie viele sind in der Truhe? (`truhe.gd`,
   Plus und Minus bis 10, zweite Zahl höchstens 5, 0.12.0, freigegeben 25.12.), 3. Schatz aufteilen
-  (`teilen.gd`, 0.14.0, gezeigt, Freigabe offen; je Runde eine Zahl von 3 bis 10, erst bis zu vier Wege finden, dann die fehlende Zahl). Aussehen von Höhle, Tablett, Münzen freigegeben.
+  (`teilen.gd`, 0.14.0, freigegeben 26.12.; je Runde eine Zahl von 3 bis 10, erst bis zu vier Wege finden, dann die fehlende Zahl). Aussehen von Höhle, Tablett, Münzen freigegeben.
   Das Tablett ist ein Zehnerfeld (2 x 5); Münzen rollen immer in die nächste freie Mulde, damit man die Fünf auf einen Blick sieht.
   Zahlwörter `zahl_1` bis `zahl_10` stammen aus einer gesprochenen Zählreihe („Wir zählen: eins ... zwei ...“), einzeln gesprochen wurden sie undeutlich.
   Eingang mit Auswahl ist `hoehle.gd`. In den Ansagen „Schatzkiste“ sagen, „Truhe“ verschluckt die Stimme („Tour“); „Münzen“ möglichst meiden.
   Münzen verschwinden hinter `truhe_rand.png` (Vorderwand von `truhe_leer.png`, gleicher Ausschnitt). Blauer Ring: zuerst da oder bleibt übrig, roter Ring: kommt dazu oder geht weg.
-- Vierte Gruppe (0.15.0, gezeigt, Freigabe offen): J, Z, SCH, EI, AU im Fernrohr, auf der Aufnahmeseite und im Album; J, V, Z, X, Y, C, Q zusätzlich im Sand,
-  damit ist das Alphabet zum Schreiben vollständig. Noch nicht in Rutsche, Trommel und Flaschenpost. V, X, Y, C, Q (`Wortschatz.SELTEN`) klingen wie andere
+- Vierte Gruppe (0.15.0, freigegeben 26.12. samt der 31 Wörter und der Sternseite): J, Z, SCH, EI, AU im Fernrohr, auf der Aufnahmeseite und im Album; J, V, Z, X, Y, C, Q zusätzlich im Sand,
+  damit ist das Alphabet zum Schreiben vollständig. V, X, Y, C, Q (`Wortschatz.SELTEN`) klingen wie andere
   Buchstaben: nicht ins Fernrohr, ihre Wörter gewinnt man beim Schreiben, im Album liegen sie gemeinsam auf der Sternseite. `Wortschatz.laut(z, wort)` liefert den Laut
   (V in Vogel mit F, in Vase und Vulkan mit W). „Aubergine“ beginnt mit O und taugt nicht für AU. Ähnliche Laute stehen in `FERN` (`fernrohr.gd`) nie nebeneinander.
   CH und Umlaute fehlen: Am Wortanfang kommen sie kaum vor, dafür bräuchte es ein Spiel „Wo steckt der Laut?“. Vorläufige Laute aus `laute_gruppe4.py`.
+- Vierte Gruppe in den übrigen Spielen (0.16.0, gezeigt, Freigabe offen): Rutsche JA, JO, SCHA, SCHU, MAU, SEI, LEI (Schnitte in `silben_schnitt_gruppe4.txt`),
+  Trommel mit 19 neuen Wörtern, Flaschenpost mit AUTO, JOJO, EIMER, SEIFE, LEITER, ZEBRA. Z rutscht nicht (nicht haltbar, wie T und P).
+  SCH, EI und AU stehen als ein breiter Klotz (`Klotz.neu(z, kante, true)`, `Silbe.laute()`), weil sie zusammen einen Laut ergeben. Das gilt auch in alten Wörtern (AMEISE).
+  Undeutliche Silben eines Worts: einzeln als „Zusammen heißt das: Au!“ sprechen lassen und in `AUS_SILBE` (`trommel_silben.py`) zusammensetzen, das ist viel klarer als Schneiden im Wort.
+  Wechselklänge (AU, EI): Aufnahme mit vollem Gleiten bis zum Schluss wählen (Formanten messen), sonst klingt MAU wie „ma“.

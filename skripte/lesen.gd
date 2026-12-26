@@ -10,6 +10,8 @@ const STUFEN := [
 	["pirat", "tomate"],
 	["hase", "hose", "dino", "dose"],
 	["uhu", "wolke", "krone", "gabel"],
+	["auto", "jojo", "eimer"],
+	["seife", "leiter", "zebra"],
 	["banane", "melone", "ananas", "ameise", "pizza"],
 ]
 ## Bilder, die aehnlich klingen oder anfangen: nur wer liest, findet das richtige.
@@ -23,6 +25,8 @@ const AEHNLICH := {
 	"pizza": ["pirat", "pilz", "papa"],
 	"hase": ["hose", "nase", "haus"], "hose": ["hase", "dose", "hut"], "dino": ["dose", "drache", "delfin"], "dose": ["hose", "dino", "daumen"],
 	"uhu": ["uhr", "ufo", "hut"], "wolke": ["wolf", "wal", "wurm"], "krone": ["kuchen", "kamel", "koffer"], "gabel": ["gurke", "geist", "nadel"],
+	"auto": ["auge", "aufzug", "ameise"], "jojo": ["joghurt", "jacke", "opa"], "eimer": ["eis", "eidechse", "leiter"],
+	"seife": ["salat", "sofa", "saege"], "leiter": ["lampe", "eimer", "loewe"], "zebra": ["zelt", "zitrone", "zahn"],
 	"ananas": ["banane", "ameise", "affe"], "ameise": ["ananas", "apfel", "mama"],
 }
 const AUFGABEN := 6
@@ -234,12 +238,12 @@ func _kloetze_legen() -> void:
 func _ruheort(i: int, kante: float, zusammen := false) -> float:
 	var ganz := 0.0
 	for s in silben:
-		ganz += s.length() * kante * 0.98
+		ganz += Silbe.breite_von(s, kante)
 	var luecke := 0.0 if zusammen or not gemeinsam else (200.0 if silben.size() == 2 else 58.0)
 	var x := BRIEF.x - (ganz + luecke * (silben.size() - 1)) * 0.5
 	for k in i:
-		x += silben[k].length() * kante * 0.98 + luecke
-	return x + silben[i].length() * kante * 0.49
+		x += Silbe.breite_von(silben[k], kante) + luecke
+	return x + Silbe.breite_von(silben[i], kante) * 0.5
 
 
 ## Alle Kloetze, die mit Silbe i schon verbunden sind.

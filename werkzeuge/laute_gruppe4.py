@@ -35,9 +35,11 @@ for z, dauer in (("ei", .95), ("au", .95)):
     s = parselmouth.Sound(stelle(z), SR); m = call(s, "To Manipulation", .005, 150, 500); d = call("Create DurationTier", "d", 0, s.duration); call(d, "Add point", 0, dauer/s.duration); call([d, m], "Replace duration tier")
     p = call(m, "Extract pitch tier"); mitte = call(p, "Get mean (points)", 0, 0); call(p, "Remove points between", 0, s.duration); call(p, "Add point", 0, mitte*1.05); call(p, "Add point", s.duration, mitte*.93); call([p, m], "Replace pitch tier")
     y = call(m, "Get resynthesis (overlap-add)").values[0]; y = gleich(y, .6); y = huelle(y/np.sqrt(np.mean(y**2)), .02, .22)*.12; fertig(y, z); print(z, "Ton", round(mitte), "Laenge", round(len(y)/SR, 2))
-# J: Klangfarben des i, dazu Reiben am Gaumen im Takt der Stimme
-n = int(1.1*SR); t = np.arange(n)/SR; ph = 2*np.pi*np.cumsum(F0*(1+.004*np.interp(t, np.arange(0, 3, .2), rng.normal(0, 1, 15))))/SR; o = np.zeros(n)
+# J: Klangfarben des i, dazu Reiben am Gaumen im Takt der Stimme; halt_j fuer die Rutsche hat dieselbe Tonhoehe wie der Anfang von zug_ja
+n = int(2.6*SR); t = np.arange(n)/SR; ph = 2*np.pi*np.cumsum(F0*(1+.004*np.interp(t, np.arange(0, 3, .2), rng.normal(0, 1, 15))))/SR; o = np.zeros(n)
 for i in range(1, 30):
     q = i*F0; o += (1/(1+((q-330)/110)**2)+.10/(1+((q-2750)/220)**2)+.09/(1+((q-3500)/300)**2)+.004)*np.cos(i*ph+rng.uniform(0, 6))
 r = filtern(rng.normal(0, 1, n), lambda f: np.exp(-((f-3500)/650)**2)+.35*np.exp(-((f-5600)/1200)**2)); r = r/np.sqrt(np.mean(r**2))*(.65+.35*np.cos(ph))
-fertig(huelle(o/np.sqrt(np.mean(o**2))+.34*r, .07, .26)*.11, "j")
+ablegen(o/np.sqrt(np.mean(o**2))+.34*r, "j", .11)
+# SCH zum Halten: Rauschen in Schleife, leistungsgleich ueberblendet
+y = rauschen(stelle("sch"), 2.6); ue = int(.3*SR); k = y[ue:].copy(); u = np.linspace(0, np.pi/2, ue); k[-ue:] = y[-ue:]*np.cos(u)+y[:ue]*np.sin(u); schreiben(k*.085, "halt_sch")

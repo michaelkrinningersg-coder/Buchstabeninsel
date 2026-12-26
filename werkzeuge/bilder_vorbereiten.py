@@ -328,6 +328,11 @@ if __name__ == "__main__":
         for w in ("drache", "delfin"):
             a = cv2.imread(str(ZIEL / f"{w}.png"), -1); f = 420 / max(a.shape[:2]); a = cv2.resize(farbrand(a), None, fx=f, fy=f, interpolation=cv2.INTER_AREA)
             cv2.imwrite(str(ZIEL / f"w_{w}.png"), a); daten["dinge"]["w_" + w] = [a.shape[1], a.shape[0]]
+    if (ZIEL / "klotz.png").exists():                     # breite Kloetze fuer EI, AU und SCH: nur die Mitte des Holzes strecken
+        a = cv2.imread(str(ZIEL / "klotz.png"), -1); h, w = a.shape[:2]; r = int(w * .30)
+        for n, f in ((2, 1.36), (3, 1.86)):
+            b = np.hstack([a[:, :r], cv2.resize(a[:, r:-r], (int(w * f) - 2 * r, h), interpolation=cv2.INTER_CUBIC), a[:, -r:]])
+            cv2.imwrite(str(ZIEL / f"klotz_{n}.png"), b); daten["dinge"][f"klotz_{n}"] = [b.shape[1], b.shape[0]]
     if (ROH / "worte19.png").exists():                    # vierte Buchstabengruppe: J, Z, SCH, EI, AU und die seltenen V, X, Y, C, Q
         for blatt, worte in (("worte19", "jacke jojo joghurt zebra zahn zitrone"), ("worte20", "zug zelt schaf schuh schere schlange"),
                              ("worte21", "eis eimer eidechse eichhoernchen auto auge"), ("worte22", "vogel vase vulkan xylophon yak clown"),
