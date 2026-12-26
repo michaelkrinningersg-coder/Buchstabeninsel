@@ -24,21 +24,29 @@ const ZIELE := {
 	"W": ["wal", "wolke", "wolf", "wurm", "wuerfel"],
 	"B": ["baum", "boot", "ball", "baer", "biene", "buch", "banane"],
 	"G": ["gabel", "gurke", "geist", "giraffe", "gitarre"],
+	"J": ["jacke", "jojo", "joghurt"],
+	"Z": ["zebra", "zahn", "zitrone", "zelt", "zug"],
+	"SCH": ["schaf", "schiff", "schuh", "schere", "schlange", "schnecke", "schwein", "schmetterling"],
+	"EI": ["eis", "eimer", "eidechse", "eichhoernchen"],
+	"AU": ["auto", "auge", "aufzug"],
 }
-const ANDERE := ["schmetterling"]
 ## Nicht als falsches Bild zeigen, weil ein Kind sie anders nennen koennte: Nest als Ei, Rucksack als Tasche, Uhu als Eule, Ufo als Raumschiff,
 ## Wurm als Regenwurm, Wal als Fisch, Daumen als Hand, Ente als Kueken, Tasse als Kaffee, Hase als Kaninchen, Palme als Baum, Biene als Wespe,
-## Kuchen als Torte, Baer als Teddy. Schmetterling faengt mit S an, klingt aber „sch“.
+## Kuchen als Torte, Baer als Teddy, Schiff als Boot, Zug als Lok oder Eisenbahn, Schaf als Lamm, Jacke als Mantel, Auto als Wagen.
+## Nicht nebeneinander, weil sie fuer Anfaenger zu aehnlich klingen: ganze Buchstabengruppen in FERN (S, Z und SCH; A, EI und AU; I und J).
+const FERN := {"S": ["Z", "SCH"], "Z": ["S", "SCH", "T"], "SCH": ["S", "Z"], "T": ["Z"], "A": ["EI", "AU"], "EI": ["A", "AU"], "AU": ["A", "EI", "O"],
+	"O": ["AU"], "E": ["EI"], "I": ["J"], "J": ["I"]}
 const NICHT := {
-	"S": ["schmetterling"], "E": ["nest", "uhu"], "T": ["rucksack", "ente", "koffer", "kuchen", "baer"], "R": ["fahrrad", "ufo", "wurm"],
-	"M": ["imker"], "P": ["frosch"], "F": ["wal", "daumen"], "H": ["daumen", "unterhose", "wolf", "wolke"],
-	"K": ["ente", "tasse", "frosch", "hase", "dose"], "W": ["uhr", "biene"], "B": ["palme", "dose"],
+	"S": ["schmetterling"], "E": ["nest", "uhu", "zug"], "T": ["rucksack", "ente", "koffer", "kuchen", "baer"], "R": ["fahrrad", "ufo", "wurm", "jacke"],
+	"M": ["imker", "jacke"], "P": ["frosch", "joghurt"], "F": ["wal", "daumen", "schwein", "aufzug"], "H": ["daumen", "unterhose", "wolf", "wolke", "eichhoernchen"],
+	"K": ["ente", "tasse", "frosch", "hase", "dose", "eidechse"], "W": ["uhr", "biene", "auto", "schnecke"], "B": ["palme", "dose", "schiff"],
+	"L": ["zug", "schaf"], "G": ["eidechse"], "SCH": ["boot"], "EI": ["nest", "zug", "saege"], "Z": ["fahrrad"],
 }
-const REIHEN := [6, 6, 7]                    # Buchstabengruppen, eine je Zeile
+const REIHEN := [8, 8, 8]                    # Buchstabengruppen, eine je Zeile
 const AUFGABEN := 6
 const PLAETZE := [Vector2(520, 742), Vector2(955, 742), Vector2(1390, 742)]
 const WAHL_ORT := Vector2(960, 800)
-const WAHL_ABSTAND := Vector2(184, 158)
+const WAHL_ABSTAND := Vector2(170, 158)
 const LOB := ["p_genau", "p_super", "p_toll"]
 
 var drache: Drache
@@ -89,7 +97,7 @@ func _buehne() -> void:
 	schild = Ding.neu("schild", Vector2(628, 540), 300.0)
 	add_child(schild)
 	schild_text = Label.new()
-	schild_text.size = Vector2(240, 170)
+	schild_text.size = Vector2(240, 270)
 	schild_text.pivot_offset = schild_text.size * 0.5
 	schild_text.position = Vector2(628 - 122, 540 - 319)
 	schild_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -190,6 +198,7 @@ func _starten(z: String) -> void:
 	for l in wahl:
 		if l.wort == z:
 			l.jubeln()
+	schild_text.label_settings.font_size = [158, 132, 96][mini(z.length(), 3) - 1]
 	schild_text.text = z
 	_schild_huepft()
 	await Sprecher.sage([_laut(z), 0.3])
@@ -219,9 +228,9 @@ func _neue_aufgabe() -> void:
 	_erinnert = 0
 	_warten = 0.0
 	richtig = randi() % 3
-	var falsch: Array = ANDERE.duplicate()
+	var falsch: Array = []
 	for z in ZIELE:
-		if z != ziel:
+		if z != ziel and not z in FERN.get(ziel, []):
 			falsch.append_array(ZIELE[z])
 	falsch = falsch.filter(func(w: String) -> bool: return not w in NICHT.get(ziel, []))
 	falsch.shuffle()

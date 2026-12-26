@@ -128,10 +128,10 @@ def roboter_ohne_augen(b, s):
     return b
 
 
-def dinge(quelle, namen, kante, reihen=2):
+def dinge(quelle, namen, kante, reihen=2, zu=25):
     b = lesen(quelle)
     a = (b[..., 3] > 40).astype(np.uint8)
-    a = cv2.morphologyEx(a, cv2.MORPH_CLOSE, np.ones((25, 25), np.uint8))
+    a = cv2.morphologyEx(a, cv2.MORPH_CLOSE, np.ones((zu, zu), np.uint8))
     n, lab, st, mitte = cv2.connectedComponentsWithStats(a)
     gross = sorted([i for i in range(1, n) if st[i, 4] > 9000], key=lambda i: -st[i, 4])[:len(namen)]
     gross.sort(key=lambda i: (reihen == 2 and mitte[i][1] > b.shape[0] / 2, mitte[i][0]))
@@ -328,6 +328,16 @@ if __name__ == "__main__":
         for w in ("drache", "delfin"):
             a = cv2.imread(str(ZIEL / f"{w}.png"), -1); f = 420 / max(a.shape[:2]); a = cv2.resize(farbrand(a), None, fx=f, fy=f, interpolation=cv2.INTER_AREA)
             cv2.imwrite(str(ZIEL / f"w_{w}.png"), a); daten["dinge"]["w_" + w] = [a.shape[1], a.shape[0]]
+    if (ROH / "worte19.png").exists():                    # vierte Buchstabengruppe: J, Z, SCH, EI, AU und die seltenen V, X, Y, C, Q
+        for blatt, worte in (("worte19", "jacke jojo joghurt zebra zahn zitrone"), ("worte20", "zug zelt schaf schuh schere schlange"),
+                             ("worte21", "eis eimer eidechse eichhoernchen auto auge"), ("worte22", "vogel vase vulkan xylophon yak clown"),
+                             ("worte23", "aubergine computer qualle quadrat schnecke schwein")):
+            daten["dinge"] |= dinge(f"{blatt}.png", ["w_" + w for w in worte.split()], 420, zu=75 if blatt == "worte22" else 25)   # Schlaegel zum Xylophon
+        a = cv2.imread(str(ZIEL / "w_schlange.png"), -1)     # die lose Schwanzspitze unter der Schlange weglassen
+        n, lab, st, _ = cv2.connectedComponentsWithStats((a[..., 3] > 40).astype(np.uint8)); gross = cv2.dilate((lab == 1 + int(np.argmax(st[1:, 4]))).astype(np.uint8), np.ones((3, 3), np.uint8))
+        a[gross == 0, 3] = 0; h = int(np.where(a[..., 3].max(1) > 0)[0].max()) + 4; a = a[:h]; cv2.imwrite(str(ZIEL / "w_schlange.png"), a); daten["dinge"]["w_schlange"] = [a.shape[1], a.shape[0]]
+        daten["dinge"] |= dinge("segler.png", ["w_schiff"], 420, reihen=1) | dinge("aufzug.png", ["w_aufzug"], 420, reihen=1)
+        (ZIEL / "w_aubergine.png").unlink(); daten["dinge"].pop("w_aubergine")      # faengt mit „o“ an, taugt nicht fuer AU
     if (ROH / "post.png").exists():
         daten["dinge"] |= dinge("post.png", ["album", "flaschenpost", "brief"], 1000, reihen=1)
         # der Brief wird breiter gebraucht: nur die Mitte zwischen den beiden Rollen strecken

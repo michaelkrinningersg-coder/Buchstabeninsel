@@ -8,7 +8,7 @@ const HOEHE := 600.0
 const LINSE := Vector2(1600, 520)
 const SPIELRAUM := {1: 88.0, 2: 80.0, 3: 112.0}
 const LOB := ["p_genau", "p_toll"]
-const REIHE := ["I", "L", "O", "S", "A", "M", "T", "F", "E", "P", "N", "R", "U", "H", "D", "K", "W", "B", "G"]     # vom leichten zum schweren Buchstaben
+const REIHE := ["I", "L", "O", "S", "A", "M", "T", "F", "E", "P", "N", "R", "U", "H", "D", "K", "W", "B", "G", "J", "V", "Z", "X", "Y", "C", "Q"]     # vom leichten zum schweren Buchstaben
 const ZIFFERN := ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"]
 const WECHSEL := Vector2(1716, 640)          # hier liegen drei Kloetze: 1 2 3 fuehrt zu den Ziffern, A B C zurueck
 
@@ -113,8 +113,8 @@ func _waehlen(erstes_mal: bool) -> void:
 	_leeren()
 	var zeichen := ZIFFERN if ziffern else REIHE
 	for i in zeichen.size():
-		var k := Klotz.neu(zeichen[i], 168.0 if ziffern else 140.0)
-		k.position = ORT + (Fernrohr.raster(i, [5, 5]) * Vector2(212, 232) + Vector2(0, 76) if ziffern else Fernrohr.raster(i, Fernrohr.REIHEN) * Vector2(172, 188) + Vector2(0, 60))
+		var k := Klotz.neu(zeichen[i], 168.0 if ziffern else 126.0)
+		k.position = ORT + (Fernrohr.raster(i, [5, 5]) * Vector2(212, 232) + Vector2(0, 76) if ziffern else Fernrohr.raster(i, [9, 9, 8]) * Vector2(146, 184) + Vector2(0, 60))
 		k.scale = Vector2.ZERO
 		if Stand.eintrag("schreiben", zeichen[i]).runden > 0:
 			var s := Sprite2D.new()
@@ -127,7 +127,7 @@ func _waehlen(erstes_mal: bool) -> void:
 		add_child(k)
 		wahl.append(k)
 		var tw := create_tween()
-		tw.tween_interval(i * 0.07)
+		tw.tween_interval(i * 0.045)
 		tw.tween_property(k, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_wechsel_zeigen()
 	if ziffern:
@@ -179,7 +179,7 @@ func _wechseln() -> void:
 
 ## Wie das Zeichen heisst: Buchstaben als Laut, Ziffern als Zahlwort.
 func _name() -> String:
-	return ("zahl_" if ziel.is_valid_int() else "laut_") + ziel.to_lower()
+	return "zahl_" + ziel if ziel.is_valid_int() else Wortschatz.laut(ziel)
 
 
 func _starten(z: String) -> void:
@@ -403,9 +403,13 @@ func _geloest() -> void:
 	_lebendig()
 	if ziel.is_valid_int():
 		linse.zeige_menge(int(ziel))
+		await Sprecher.sage([_name(), 0.15])
 	else:
-		linse.zeige_bild(Wortschatz.ANLAUTE[ziel][aufgabe % Wortschatz.ANLAUTE[ziel].size()])
-	await Sprecher.sage([_name(), 0.15])
+		var wort: String = Wortschatz.ANLAUTE[ziel][aufgabe % Wortschatz.ANLAUTE[ziel].size()]
+		linse.zeige_bild(wort)
+		if ziel in Wortschatz.SELTEN:
+			Stand.sammeln(wort)                 # diese Woerter gibt es nur hier zu gewinnen
+		await Sprecher.sage([Wortschatz.laut(ziel, wort), 0.15])
 	if phase == "ende":
 		return
 	linse.auf()
@@ -455,11 +459,11 @@ func _lebendig() -> void:
 	Klang.spiele("huepf", -5.0)
 	var tw := create_tween()
 	match ziel:
-		"S", "2", "3", "5":
+		"S", "2", "3", "5", "Z":
 			tw.tween_property(spur, "schlaengeln", 1.0, 0.3)
 			tw.tween_interval(1.0)
 			tw.tween_property(spur, "schlaengeln", 0.0, 0.4)
-		"O", "0", "6", "8", "9":
+		"O", "0", "6", "8", "9", "C", "Q":
 			tw.tween_property(spur, "position:x", ORT.x - 150.0, 0.5).set_trans(Tween.TRANS_SINE)
 			tw.parallel().tween_property(spur, "rotation", -0.6, 0.5).set_trans(Tween.TRANS_SINE)
 			tw.tween_property(spur, "position:x", ORT.x + 110.0, 0.7).set_trans(Tween.TRANS_SINE)

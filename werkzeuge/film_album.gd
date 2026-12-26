@@ -6,6 +6,20 @@ extends Node
 func _ready() -> void:
 	var s = get_parent()
 	Stand.daten.album = {}
+	if "--neu" in OS.get_cmdline_user_args():
+		for w in ["schaf", "schuh", "schlange", "schnecke", "schmetterling", "vogel", "vulkan", "yak", "clown", "quadrat"]:
+			Stand.daten.album[w] = 2
+		for w in ["schiff", "xylophon", "qualle"]:
+			Stand.daten.album[w] = 1
+		await get_tree().create_timer(3.4).timeout
+		for w in ["schiff", "schlange"]:
+			await _tipp(s, w)
+		s.tippen(s.reiter[-1].position - Vector2(0, 40))
+		await get_tree().create_timer(3.4).timeout
+		for w in ["vogel", "xylophon", "clown", "qualle"]:
+			await _tipp(s, w)
+		get_tree().quit()
+		return
 	for w in ["maus", "mond", "melone", "affe", "apfel", "ananas", "ampel", "oma", "ohr", "loewe", "lampe", "leiter", "lama", "lolli", "libelle",
 			"igel", "insel", "sonne", "sofa", "salami", "hund", "katze", "banane", "ente"]:
 		Stand.daten.album[w] = 2

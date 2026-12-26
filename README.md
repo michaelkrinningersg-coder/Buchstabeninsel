@@ -3,7 +3,7 @@
 Lernspiel für den Touch-Bildschirm: Laute, Buchstaben, Silben, später Schreiben und Rechnen.
 Gebaut mit Godot 4.7.1, läuft als einzelne exe unter Windows, ohne Internet.
 
-**Stand 0.14.0:** Pirateninsel mit acht Lernspielen, neunzehn Buchstaben, Schiff, Sammelalbum und Aufnahmeseite für eigene Laute. Drache, Roboter und Piratenpinguin regen sich auch von selbst,
+**Stand 0.15.0:** Pirateninsel mit acht Lernspielen, dem ganzen Alphabet samt SCH, EI und AU, Schiff, Sammelalbum und Aufnahmeseite für eigene Laute. Drache, Roboter und Piratenpinguin regen sich auch von selbst,
 Truhe, Fass, Muschel, Krebs, Papagei, Schiff, Palmen, Meer und Wasserfall lassen sich antippen.
 
 Das **Fernrohr** am Strand öffnet das erste Lernspiel: Buchstabe wählen (M, A, O, L, I, S und E, N, T, R, F, P), dann das Bild antippen, das mit diesem Laut
@@ -26,7 +26,7 @@ Danach wird das Wort einmal ganz gesprochen, und das Kind sucht das passende Bil
 Wörter: MAMA, LAMA, OMA, LIMO, SOFA, LILA, dann LOLLI, LASSO, SALAMI, SALAT, dann PAPA, OPA, NASE, ENTE, TASSE, PIRAT, TOMATE
 und zuletzt BANANE, MELONE, ANANAS, AMEISE, PIZZA. Eine neue Stufe öffnet sich, wenn aus der vorigen alles einmal gelesen ist.
 
-**Schreiben im Sand** (Spirale mit Stock): alle 19 Buchstaben und die Ziffern 0 bis 9 (drei Klötze rechts antippen) mit Finger oder Stift schreiben. Der Krebs läuft den Weg vor, dann drei Stufen:
+**Schreiben im Sand** (Spirale mit Stock): alle 26 Buchstaben und die Ziffern 0 bis 9 (drei Klötze rechts antippen) mit Finger oder Stift schreiben. Der Krebs läuft den Weg vor, dann drei Stufen:
 Rinne mit Pfeilen, nur Punkte, frei zwischen zwei Linien. Verlässt der Finger den Weg, bleibt die Spur stehen und eine Muschel zeigt, wo es weitergeht.
 Ein aufgelegter Handballen stört nicht. Eine Welle wischt den Sand für den nächsten Buchstaben frei.
 

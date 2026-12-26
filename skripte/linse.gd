@@ -88,6 +88,7 @@ func zeige_buchstabe(z: String) -> void:
 	_menge_weg()
 	wort = z
 	bild.texture = null
+	schrift.label_settings.font_size = [250, 178, 140][mini(z.length(), 3) - 1]
 	schrift.text = z
 	_ruhe()
 

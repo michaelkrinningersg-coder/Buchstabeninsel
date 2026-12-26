@@ -20,7 +20,7 @@ func _ready() -> void:
 		await get_tree().create_timer(2.0).timeout
 		await bild("s0_wechsel_%d" % i)
 		print("AUFGABE Wechsel: Ziffern ", s.ziffern, " Kloetze ", s.wahl.size())
-	var liste := ["M", "U", "D", "H", "K", "W", "B", "G"]
+	var liste := ["M", "J", "V", "Z", "X", "Y", "C", "Q"]
 	if "--ziffern" in OS.get_cmdline_user_args():
 		liste = s.ZIFFERN
 	for z in (["M"] if "--kurz" in OS.get_cmdline_user_args() else liste):
@@ -47,7 +47,7 @@ func _ready() -> void:
 			if z == "M" and a == 0:
 				await bild("s1_dran")
 			var reihe := range(s.spur.wege.size())
-			if s.stufe == 3 and z in ["M", "A", "E", "R", "P", "4", "5", "7"]:
+			if s.stufe == 3 and z in ["M", "A", "E", "R", "P", "X", "Y", "Q", "4", "5", "7"]:
 				reihe.reverse()
 			for i in reihe:
 				await _strich(s, i, fehler and i == 0, "s2_%s_%d_%d" % [z, a, i])

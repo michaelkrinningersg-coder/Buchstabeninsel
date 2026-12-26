@@ -25,6 +25,11 @@ const LAUTE := [
 	["W", "wal", "Wal", "Zähne auf die Unterlippe und summen, etwa zwei Sekunden.", "„we“ sagen"],
 	["B", "ball", "Ball", "Ganz kurz, die Lippen lösen sich weich.", "„be“ sagen"],
 	["G", "gabel", "Gabel", "Ganz kurz und weich, hinten im Hals.", "„ge“ sagen"],
+	["J", "jacke", "Jacke", "Wie ein I mit etwas Reiben, etwa eine Sekunde.", "„jott“ oder „je“ sagen"],
+	["Z", "zebra", "Zebra", "Kurz und ohne Stimme: ein T, das gleich in ein scharfes S übergeht.", "„zett“ sagen"],
+	["SCH", "schaf", "Schaf", "Lippen vor und zischen wie eine Dampflok, etwa zwei Sekunden.", "„sche“ sagen"],
+	["EI", "eis", "Eis", "Ein Ei: von A zu I gleiten, etwa eine Sekunde.", "abgehackt sprechen"],
+	["AU", "auto", "Auto", "Aua ohne das letzte A: von A zu U gleiten, etwa eine Sekunde.", "abgehackt sprechen"],
 ]
 const KURZ := ["T", "P", "D", "K", "B", "G"]                      # Verschlusslaute: nur ganz kurz
 const BRAUN := Color(0.32, 0.18, 0.08)
@@ -106,8 +111,8 @@ func _buehne() -> void:
 	_wahlhaken.scale = Vector2.ONE * 44.0 / _wahlhaken.texture.get_width()
 	add_child(_wahlhaken)
 	for i in LAUTE.size():
-		var b := Klotz.neu(LAUTE[i][0], 82.0)
-		b.position = Vector2(960, 300) + Fernrohr.raster(i, [10, 9]) * Vector2(122, 96)
+		var b := Klotz.neu(LAUTE[i][0], 80.0)
+		b.position = Vector2(960, 300) + Fernrohr.raster(i, [12, 12]) * Vector2(112, 96)
 		add_child(b)
 		kloetze.append(b)
 		var s := Sprite2D.new()
@@ -449,7 +454,7 @@ func tippen(p: Vector2) -> void:
 			_stimme(w)
 			return
 	for i in LAUTE.size():
-		if Rect2(kloetze[i].position - Vector2(58, 90), Vector2(116, 98)).has_point(p):
+		if Rect2(kloetze[i].position - Vector2(55, 90), Vector2(110, 98)).has_point(p):
 			_waehle(i)
 			_anhoeren()
 			return

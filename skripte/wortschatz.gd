@@ -20,6 +20,11 @@ const SILBEN := {
 	"wolke": "WOL-KE", "wuerfel": "WÜR-FEL", "biene": "BIE-NE", "gabel": "GA-BEL", "gurke": "GUR-KE", "giraffe": "GI-RAF-FE",
 	"gitarre": "GI-TAR-RE", "unterhose": "UN-TER-HO-SE",
 	"schmetterling": "SCHMET-TER-LING", "lokomotive": "LO-KO-MO-TI-VE",
+	"jacke": "JA-CKE", "jojo": "JO-JO", "joghurt": "JO-GHURT", "zebra": "ZE-BRA", "zahn": "ZAHN", "zitrone": "ZI-TRO-NE", "zelt": "ZELT", "zug": "ZUG",
+	"schaf": "SCHAF", "schiff": "SCHIFF", "schuh": "SCHUH", "schere": "SCHE-RE", "schlange": "SCHLAN-GE", "schnecke": "SCHNE-CKE", "schwein": "SCHWEIN",
+	"eis": "EIS", "eimer": "EI-MER", "eidechse": "EI-DECH-SE", "eichhoernchen": "EICH-HÖRN-CHEN", "auto": "AU-TO", "auge": "AU-GE", "aufzug": "AUF-ZUG",
+	"vogel": "VO-GEL", "vase": "VA-SE", "vulkan": "VUL-KAN", "xylophon": "XY-LO-FON", "yak": "YAK", "clown": "CLOWN", "computer": "COM-PU-TER",
+	"qualle": "QUAL-LE", "quadrat": "QUA-DRAT",
 }
 const ANLAUTE := {
 	"M": ["maus", "mond", "mama", "muschel", "melone", "motorrad"],
@@ -41,8 +46,22 @@ const ANLAUTE := {
 	"W": ["wal", "wolke", "wolf", "wurm", "wuerfel"],
 	"B": ["baum", "boot", "ball", "baer", "biene", "buch", "banane"],
 	"G": ["gabel", "gurke", "geist", "giraffe", "gitarre"],
-	"*": ["schmetterling"],
+	"J": ["jacke", "jojo", "joghurt"],
+	"Z": ["zebra", "zahn", "zitrone", "zelt", "zug"],
+	"SCH": ["schaf", "schiff", "schuh", "schere", "schlange", "schnecke", "schwein", "schmetterling"],
+	"EI": ["eis", "eimer", "eidechse", "eichhoernchen"],
+	"AU": ["auto", "auge", "aufzug"],
+	"V": ["vogel", "vase", "vulkan"],
+	"X": ["xylophon"],
+	"Y": ["yak"],
+	"C": ["clown", "computer"],
+	"Q": ["qualle", "quadrat"],
 }
+## Buchstaben, deren Laut zu einem anderen Zeichen gehoert (V klingt wie F oder W, C wie K). Mit dem Ohr findet man sie nicht,
+## deshalb kommen sie nicht ins Fernrohr, sondern nur in den Sand und auf die Sternseite des Albums.
+const SELTEN := ["V", "X", "Y", "C", "Q"]
+const LAUT_WIE := {"V": "f", "C": "k", "Y": "j"}
+const LAUT_IM_WORT := {"vase": "w", "vulkan": "w"}
 
 
 static func silben(w: String) -> Array:
@@ -54,3 +73,8 @@ static func anlaut(w: String) -> String:
 		if w in ANLAUTE[z]:
 			return z
 	return "*"
+
+
+## Tondatei zum Laut eines Buchstabens. Bei V kommt es auf das Wort an: Vogel mit F, Vase mit W.
+static func laut(z: String, wort := "") -> String:
+	return "laut_" + LAUT_IM_WORT.get(wort, LAUT_WIE.get(z, z.to_lower()))

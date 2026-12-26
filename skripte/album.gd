@@ -1,7 +1,9 @@
 extends Node2D
 ## Sammelalbum: Jedes geloeste Wort klebt als Bild auf der Doppelseite seines Anlauts. Antippen spricht Laut und Wort.
 
-const SEITEN := ["M", "A", "O", "L", "I", "S", "E", "N", "T", "R", "F", "P", "U", "D", "H", "K", "W", "B", "G", "*"]
+const SEITEN := ["M", "A", "O", "L", "I", "S", "E", "N", "T", "R", "F", "P", "U", "D", "H", "K", "W", "B", "G", "J", "Z", "SCH", "EI", "AU", "*"]
+const STERNSEITE := [["V", "X", "Y"], ["C", "Q"]]          # seltene Buchstaben links und rechts
+const REITER := 59.0                                     # Abstand der Kloetze unten
 const RUECKEN := 960.0
 const LINKS := Rect2(366, 112, 560, 800)
 const RECHTS := Rect2(1000, 112, 566, 800)
@@ -13,7 +15,7 @@ const BLATT_R := [Vector2(962, 118), Vector2(1000, 90), Vector2(1080, 74), Vecto
 var seite := 0
 var blaettert := false
 var bilder: Array[Sammelbild] = []
-var klotz: Klotz
+var kloetze: Array[Klotz] = []
 var silben: Array[Silbe] = []
 var reiter: Array[Node2D] = []
 var drache: Drache
@@ -50,16 +52,16 @@ func _buehne() -> void:
 	for i in SEITEN.size():
 		var k: Node2D
 		if SEITEN[i] == "*":
-			k = Klotz.neu("", 64.0)
+			k = Klotz.neu("", 55.0)
 			var s := Sprite2D.new()
 			s.texture = load("res://bilder/stern.png")
-			s.scale = Vector2.ONE * 46.0 / s.texture.get_width()
-			s.position.y = -32
+			s.scale = Vector2.ONE * 40.0 / s.texture.get_width()
+			s.position.y = -27.5
 			s.modulate = Color(0.93, 0.62, 0.10)
 			k.add_child(s)
 		else:
-			k = Klotz.neu(SEITEN[i], 64.0)
-		k.position = Vector2(RUECKEN + (i - (SEITEN.size() - 1) * 0.5) * 72.0, 1068)
+			k = Klotz.neu(SEITEN[i], 55.0)
+		k.position = Vector2(RUECKEN + (i - (SEITEN.size() - 1) * 0.5) * REITER, 1066)
 		add_child(k)
 		reiter.append(k)
 	drache = Drache.new()
@@ -77,7 +79,7 @@ func _buehne() -> void:
 
 func _anfang() -> void:
 	var neu := Stand.neue_bilder()
-	var erste := SEITEN.find(Wortschatz.anlaut(neu[0])) if not neu.is_empty() else 0
+	var erste := SEITEN.find(_seite_von(neu[0])) if not neu.is_empty() else 0
 	seite = erste
 	_l = _seite_bauen(seite, true)
 	_r = _seite_bauen(seite, false)
@@ -91,14 +93,26 @@ func _anfang() -> void:
 	_neue_einkleben()
 
 
+static func _seite_von(w: String) -> String:
+	var z := Wortschatz.anlaut(w)
+	return "*" if z in Wortschatz.SELTEN else z
+
+
 # --- Seiten -----------------------------------------------------------------
 
 func _seite_bauen(nr: int, links: bool) -> Node2D:
 	var c := Node2D.new()
 	var z: String = SEITEN[nr]
-	var w: Array = Wortschatz.ANLAUTE[z]
+	var w: Array = Wortschatz.ANLAUTE.get(z, [])
 	if z == "*":
-		_raster(c, w.slice(0, 6) if links else w.slice(6), LINKS if links else RECHTS)
+		var feld := LINKS if links else RECHTS
+		var gruppe: Array = STERNSEITE[0 if links else 1]
+		for i in gruppe.size():
+			var k := Klotz.neu(gruppe[i], 112.0)
+			k.position = Vector2(feld.get_center().x + (i - (gruppe.size() - 1) * 0.5) * 150.0, 262)
+			c.add_child(k)
+			w = w + Wortschatz.ANLAUTE[gruppe[i]]
+		_raster(c, w, Rect2(feld.position.x, 288, feld.size.x, 640))
 	elif not links:
 		_raster(c, w.slice(0, 6), RECHTS)
 	else:
@@ -138,7 +152,7 @@ func _raster(c: Node2D, w: Array, feld: Rect2) -> void:
 func _bestand() -> void:
 	bilder.clear()
 	silben.clear()
-	klotz = null
+	kloetze.clear()
 	for c in [_l, _r]:
 		for k in c.get_children():
 			if k is Sammelbild:
@@ -146,7 +160,7 @@ func _bestand() -> void:
 			elif k is Silbe:
 				silben.append(k)
 			elif k is Klotz:
-				klotz = k
+				kloetze.append(k)
 
 
 func _neue_einkleben() -> void:
@@ -165,7 +179,7 @@ func _neue_einkleben() -> void:
 
 
 func _reiter_zeigen() -> void:
-	var neu := Stand.neue_bilder().map(func(w: String) -> String: return Wortschatz.anlaut(w))
+	var neu := Stand.neue_bilder().map(func(w: String) -> String: return _seite_von(w))
 	for i in reiter.size():
 		var an := i == seite
 		var tw := create_tween()
@@ -277,16 +291,17 @@ func tippen(p: Vector2) -> void:
 			f.antippen()
 			return
 	for i in reiter.size():
-		if absf(p.x - reiter[i].position.x) < 36.0 and p.y > 975.0:
+		if absf(p.x - reiter[i].position.x) < REITER * 0.5 and p.y > 975.0:
 			blaettern(i)
 			return
 	if blaettert:
 		return
 	var z: String = SEITEN[seite]
-	if klotz and Rect2(klotz.position - Vector2(klotz.kante * 0.52, klotz.kante * 1.02), Vector2.ONE * klotz.kante * 1.04).has_point(p):
-		klotz.huepfen()
-		Sprecher.sage(["laut_" + z.to_lower()])
-		return
+	for k in kloetze:
+		if Rect2(k.position - Vector2(k.kante * 0.52, k.kante * 1.02), Vector2.ONE * k.kante * 1.04).has_point(p):
+			k.huepfen()
+			Sprecher.sage([Wortschatz.laut(k.zeichen)])
+			return
 	for s in silben:
 		if s.getroffen(p):
 			s.bogen_ziehen(0.4)
@@ -298,11 +313,10 @@ func tippen(p: Vector2) -> void:
 			if b.da:
 				b.huepfen()
 				Klang.spiele("plopp", -10.0)
-				Sprecher.sage((["laut_" + z.to_lower(), 0.25] if z != "*" else []) + ["wort_" + b.wort])
+				Sprecher.sage([Wortschatz.laut(Wortschatz.anlaut(b.wort), b.wort), 0.25, "wort_" + b.wort])
 			else:
 				b.wackeln()
-				if z != "*":
-					Sprecher.sage(["laut_" + z.to_lower()])
+				Sprecher.sage([Wortschatz.laut(Wortschatz.anlaut(b.wort), b.wort)])
 			return
 	# untere Buchecken blaettern um
 	if p.y > 780.0:

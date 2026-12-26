@@ -80,3 +80,8 @@ Konzept mit allen Entscheidungen: https://claude.ai/artifact/CpZmPU1AH664VoGHJux
   Zahlwörter `zahl_1` bis `zahl_10` stammen aus einer gesprochenen Zählreihe („Wir zählen: eins ... zwei ...“), einzeln gesprochen wurden sie undeutlich.
   Eingang mit Auswahl ist `hoehle.gd`. In den Ansagen „Schatzkiste“ sagen, „Truhe“ verschluckt die Stimme („Tour“); „Münzen“ möglichst meiden.
   Münzen verschwinden hinter `truhe_rand.png` (Vorderwand von `truhe_leer.png`, gleicher Ausschnitt). Blauer Ring: zuerst da oder bleibt übrig, roter Ring: kommt dazu oder geht weg.
+- Vierte Gruppe (0.15.0, gezeigt, Freigabe offen): J, Z, SCH, EI, AU im Fernrohr, auf der Aufnahmeseite und im Album; J, V, Z, X, Y, C, Q zusätzlich im Sand,
+  damit ist das Alphabet zum Schreiben vollständig. Noch nicht in Rutsche, Trommel und Flaschenpost. V, X, Y, C, Q (`Wortschatz.SELTEN`) klingen wie andere
+  Buchstaben: nicht ins Fernrohr, ihre Wörter gewinnt man beim Schreiben, im Album liegen sie gemeinsam auf der Sternseite. `Wortschatz.laut(z, wort)` liefert den Laut
+  (V in Vogel mit F, in Vase und Vulkan mit W). „Aubergine“ beginnt mit O und taugt nicht für AU. Ähnliche Laute stehen in `FERN` (`fernrohr.gd`) nie nebeneinander.
+  CH und Umlaute fehlen: Am Wortanfang kommen sie kaum vor, dafür bräuchte es ein Spiel „Wo steckt der Laut?“. Vorläufige Laute aus `laute_gruppe4.py`.

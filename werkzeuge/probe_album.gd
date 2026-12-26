@@ -38,8 +38,9 @@ func _ready() -> void:
 			await get_tree().create_timer(0.12).timeout
 			if b.da:
 				da += 1
-		if s.klotz:
-			s.tippen(s.klotz.position - Vector2(0, 100))
+		for k in s.kloetze:
+			s.tippen(k.position - Vector2(0, k.kante * 0.5))
+			await get_tree().create_timer(0.1).timeout
 		for t in s.silben:
 			s.tippen(t.position - Vector2(0, 40))
 			await get_tree().create_timer(0.1).timeout
