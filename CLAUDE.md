@@ -85,7 +85,7 @@ Konzept mit allen Entscheidungen: https://claude.ai/artifact/CpZmPU1AH664VoGHJux
   Buchstaben: nicht ins Fernrohr, ihre Wörter gewinnt man beim Schreiben, im Album liegen sie gemeinsam auf der Sternseite. `Wortschatz.laut(z, wort)` liefert den Laut
   (V in Vogel mit F, in Vase und Vulkan mit W). „Aubergine“ beginnt mit O und taugt nicht für AU. Ähnliche Laute stehen in `FERN` (`fernrohr.gd`) nie nebeneinander.
   CH und Umlaute fehlen: Am Wortanfang kommen sie kaum vor, dafür bräuchte es ein Spiel „Wo steckt der Laut?“. Vorläufige Laute aus `laute_gruppe4.py`.
-- Vierte Gruppe in den übrigen Spielen (0.16.0, gezeigt, Freigabe offen): Rutsche JA, JO, SCHA, SCHU, MAU, SEI, LEI (Schnitte in `silben_schnitt_gruppe4.txt`),
+- Vierte Gruppe in den übrigen Spielen (0.16.0, freigegeben 26.12. samt Silben und breiten Klötzen): Rutsche JA, JO, SCHA, SCHU, MAU, SEI, LEI (Schnitte in `silben_schnitt_gruppe4.txt`),
   Trommel mit 19 neuen Wörtern, Flaschenpost mit AUTO, JOJO, EIMER, SEIFE, LEITER, ZEBRA. Z rutscht nicht (nicht haltbar, wie T und P).
   SCH, EI und AU stehen als ein breiter Klotz (`Klotz.neu(z, kante, true)`, `Silbe.laute()`), weil sie zusammen einen Laut ergeben. Das gilt auch in alten Wörtern (AMEISE).
   Undeutliche Silben eines Worts: einzeln als „Zusammen heißt das: Au!“ sprechen lassen und in `AUS_SILBE` (`trommel_silben.py`) zusammensetzen, das ist viel klarer als Schneiden im Wort.
